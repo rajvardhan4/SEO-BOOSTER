@@ -223,7 +223,7 @@ class SEOB_Area_Pages extends SEOB_Module {
 	public function handle_design() {
 		SEOB_Security::verify( 'seob_ap_design' );
 		$mode   = sanitize_key( SEOB_Security::post_text( 'mode' ) );
-		$mode   = in_array( $mode, array( 'builtin', 'divi', 'elementor' ), true ) ? $mode : 'builtin';
+		$mode   = in_array( $mode, array( 'existing', 'builtin', 'divi', 'elementor' ), true ) ? $mode : 'existing';
 		$accent = sanitize_hex_color( SEOB_Security::post_text( 'accent' ) );
 
 		$old    = SEOB_Security::post_text_array( 'color_old' );
@@ -245,7 +245,10 @@ class SEOB_Area_Pages extends SEOB_Module {
 		);
 
 		$msg = 'design_saved';
-		if ( 'builtin' === $mode ) {
+		if ( 'existing' === $mode ) {
+			SEOB_AP_Design::keep_existing( false );
+			$msg = 'design_existing';
+		} elseif ( 'builtin' === $mode ) {
 			SEOB_AP_Design::save( array( 'mode' => 'builtin' ) );
 		} else {
 			$r = 'divi' === $mode ? SEOB_AP_Design::install_divi( $colors ) : SEOB_AP_Design::install_elementor( $colors );
@@ -388,6 +391,9 @@ class SEOB_Area_Pages extends SEOB_Module {
 			'user_id'      => get_current_user_id(),
 		);
 
+		if ( false === get_option( SEOB_AP_Nav::OPTION, false ) ) {
+			SEOB_AP_Nav::save( array( 'auto' => 1 ) );
+		}
 		$job_id = SEOB_AP_Jobs::create( $settings );
 		delete_transient( 'seob_ap_form_' . get_current_user_id() );
 		SEOB_Security::redirect( $this->admin_url( array( 'tab' => 'jobs', 'job' => $job_id ) ) );
@@ -687,7 +693,8 @@ class SEOB_Area_Pages extends SEOB_Module {
 				'ai_ok'        => array( 'success', sprintf( __( 'Connection works. %1$s answered correctly using the model %2$s.', 'seo-boster' ), SEOB_AP_AI::info()['name'], SEOB_AP_AI::model() ) ),
 				/* translators: %s error */
 				'ai_fail'      => array( 'error', sprintf( __( 'Connection failed: %s', 'seo-boster' ), $test ) ),
-				'design_saved' => array( 'success', __( 'Design saved. Area pages now use the built-in SEO Boster template.', 'seo-boster' ) ),
+				'design_existing' => array( 'success', __( 'Saved. Area pages keep your site\'s own existing design without template override.', 'seo-boster' ) ),
+				'design_saved'    => array( 'success', __( 'Design saved. Area pages now use the built-in SEO Boster template.', 'seo-boster' ) ),
 				'divi_ok'      => array( 'success', __( 'Divi layout installed and assigned to all Areas We Serve pages in Theme Builder.', 'seo-boster' ) ),
 				'el_ok'        => array( 'success', __( 'Elementor template installed and set to show on all Areas We Serve pages.', 'seo-boster' ) ),
 				'el_nopro'     => array( 'warning', __( 'Template added to Elementor > Templates. Activate Elementor Pro so it shows on Areas We Serve pages automatically.', 'seo-boster' ) ),
@@ -740,12 +747,15 @@ class SEOB_Area_Pages extends SEOB_Module {
 	}
 
 	private function checklist() {
-		$d     = SEOB_AP_Design::settings();
-		$items = array(
+		$d          = SEOB_AP_Design::settings();
+		$design_lbl = 'existing' === $d['mode']
+			? __( 'Design: Site\'s existing design (untouched)', 'seo-boster' )
+			: ( 'builtin' === $d['mode'] ? __( 'Design: SEO Boster layout', 'seo-boster' ) : sprintf( /* translators: %s design mode */ __( 'Design: %s template', 'seo-boster' ), ucfirst( $d['mode'] ) ) );
+		$items      = array(
 			array( SEOB_AP_AI::has_key(), __( 'AI API key saved', 'seo-boster' ), $this->admin_url( array( 'tab' => 'settings' ) ) ),
 			array( post_type_exists( SEOB_AP_Schema::POST_TYPE ), __( 'Areas We Serve post type ready', 'seo-boster' ), '' ),
 			array( SEOB_AP_Design::has_acf(), __( 'ACF set up (Setup tab)', 'seo-boster' ), $this->admin_url( array( 'tab' => 'design' ) ) ),
-			array( true, 'builtin' === $d['mode'] ? __( 'Design: SEO Boster layout', 'seo-boster' ) : sprintf( /* translators: %s design mode */ __( 'Design: %s template', 'seo-boster' ), ucfirst( $d['mode'] ) ), $this->admin_url( array( 'tab' => 'layout' ) ) ),
+			array( true, $design_lbl, $this->admin_url( array( 'tab' => 'layout' ) ) ),
 		);
 		echo '<div class="seob-checklist">';
 		foreach ( $items as $it ) {
@@ -1044,14 +1054,21 @@ class SEOB_Area_Pages extends SEOB_Module {
 			<div class="seob-card seob-tb-card">
 				<span class="seob-tb-icon dashicons dashicons-layout"></span>
 				<div>
-					<h3><?php echo 'divi' === $mode ? esc_html__( 'Your Area pages use the Divi Theme Builder template', 'seo-boster' ) : esc_html__( 'Your Area pages use the Elementor Theme Builder template', 'seo-boster' ); ?></h3>
-					<p><?php esc_html_e( 'One template is assigned to "All Areas We Serve" and it already has the site\'s fonts, sizes, colors and buttons. Any design change (font, size, color, button, spacing, sections) is made in the Theme Builder: edit, save, and every Area page changes. Each page\'s text, images and links come from its own ACF fields (Areas We Serve > Edit page).', 'seo-boster' ); ?></p>
-					<a class="seob-btn seob-btn-primary seob-btn-lg" href="<?php echo esc_url( $link ); ?>"><span class="dashicons dashicons-edit"></span> <?php echo esc_html( sprintf( /* translators: %s place */ __( 'Edit design in %s', 'seo-boster' ), $where ) ); ?></a>
-					<a class="seob-btn seob-btn-ghost" href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . SEOB_AP_Schema::POST_TYPE ) ); ?>"><?php esc_html_e( 'Edit page content (ACF fields)', 'seo-boster' ); ?></a>
+					<?php if ( 'existing' === $mode ) : ?>
+						<h3><?php esc_html_e( 'Your Area pages keep your site\'s own existing design', 'seo-boster' ); ?></h3>
+						<p><?php esc_html_e( 'SEO Boster does not override your site template on install. Your active Theme, Divi Theme Builder, or Elementor design stays intact. Want to tweak colors/CSS or change existing pages? Use Content & Image Updater > Design & Style, or open Setup if you want SEO Boster\'s SCO layout instead.', 'seo-boster' ); ?></p>
+						<a class="seob-btn seob-btn-primary seob-btn-lg" href="<?php echo esc_url( admin_url( 'admin.php?page=seob-content-updater&tab=design' ) ); ?>"><span class="dashicons dashicons-admin-appearance"></span> <?php esc_html_e( 'Open Design & Style (Keep Existing)', 'seo-boster' ); ?></a>
+						<a class="seob-btn seob-btn-ghost" href="<?php echo esc_url( $link ); ?>"><?php echo esc_html( sprintf( /* translators: %s place */ __( 'Edit in %s', 'seo-boster' ), $where ) ); ?></a>
+					<?php else : ?>
+						<h3><?php echo 'divi' === $mode ? esc_html__( 'Your Area pages use the Divi Theme Builder template', 'seo-boster' ) : esc_html__( 'Your Area pages use the Elementor Theme Builder template', 'seo-boster' ); ?></h3>
+						<p><?php esc_html_e( 'One template is assigned to "All Areas We Serve" and it already has the site\'s fonts, sizes, colors and buttons. Any design change (font, size, color, button, spacing, sections) is made in the Theme Builder: edit, save, and every Area page changes. Each page\'s text, images and links come from its own ACF fields (Areas We Serve > Edit page).', 'seo-boster' ); ?></p>
+						<a class="seob-btn seob-btn-primary seob-btn-lg" href="<?php echo esc_url( $link ); ?>"><span class="dashicons dashicons-edit"></span> <?php echo esc_html( sprintf( /* translators: %s place */ __( 'Edit design in %s', 'seo-boster' ), $where ) ); ?></a>
+						<a class="seob-btn seob-btn-ghost" href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . SEOB_AP_Schema::POST_TYPE ) ); ?>"><?php esc_html_e( 'Edit page content (ACF fields)', 'seo-boster' ); ?></a>
+					<?php endif; ?>
 				</div>
 			</div>
 			<?php
-			// Theme Builder sites: all design work happens in the Theme Builder, nothing to edit here.
+			// Theme Builder / existing sites: all design work happens in site builder or Content Updater, nothing to edit here.
 			return;
 		endif;
 		?>
@@ -1207,6 +1224,10 @@ class SEOB_Area_Pages extends SEOB_Module {
 
 			<h3><?php esc_html_e( 'How should Area pages look?', 'seo-boster' ); ?></h3>
 			<div class="seob-choice-grid">
+				<label class="seob-choice">
+					<input type="radio" name="mode" value="existing" <?php checked( $d['mode'], 'existing' ); ?>>
+					<span><strong><?php esc_html_e( 'Keep site\'s existing design (default)', 'seo-boster' ); ?></strong><?php esc_html_e( 'Does not install or override any template. Uses your active Theme, Divi Theme Builder, or Elementor design as-is.', 'seo-boster' ); ?></span>
+				</label>
 				<label class="seob-choice">
 					<input type="radio" name="mode" value="builtin" <?php checked( $d['mode'], 'builtin' ); ?>>
 					<span><strong><?php esc_html_e( 'Built-in template', 'seo-boster' ); ?></strong><?php esc_html_e( 'Works on any theme right away. Uses your theme header, footer and fonts plus your brand color.', 'seo-boster' ); ?></span>

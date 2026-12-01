@@ -2,7 +2,8 @@
 /**
  * Page design for Area pages.
  *
- * Three ways, picked on the Setup screen:
+ * Design modes, picked on the Setup screen:
+ *  - existing:  (Default on install) keeps whatever design/template the site already uses (Divi, Elementor, Theme).
  *  - builtin:   SEO Boster's own template. Works on any theme, uses the site's fonts and brand color.
  *  - divi:      imports the team's SCO layout into Divi Theme Builder for "Areas We Serve".
  *  - elementor: imports the team's Elementor layout as an Elementor Pro Single template for "Areas We Serve".
@@ -22,7 +23,7 @@ class SEOB_AP_Design {
 		return wp_parse_args(
 			is_array( $s ) ? $s : array(),
 			array(
-				'mode'          => 'builtin',
+				'mode'          => 'existing',
 				'accent'        => '',
 				'faq_schema'    => 1,
 				'divi_template' => 0,
@@ -288,13 +289,48 @@ class SEOB_AP_Design {
 	/** Where the design is edited, for links in the admin. */
 	public static function edit_link() {
 		$s = self::settings();
-		if ( 'divi' === $s['mode'] ) {
+		if ( 'divi' === $s['mode'] || ( 'existing' === $s['mode'] && self::has_divi() ) ) {
 			return array( admin_url( 'admin.php?page=et_theme_builder' ), __( 'Divi > Theme Builder', 'seo-boster' ) );
 		}
 		if ( 'elementor' === $s['mode'] && $s['el_template'] ) {
 			return array( admin_url( 'post.php?post=' . (int) $s['el_template'] . '&action=elementor' ), __( 'Elementor template', 'seo-boster' ) );
 		}
+		if ( 'existing' === $s['mode'] && self::has_elementor() ) {
+			return array( admin_url( 'edit.php?post_type=elementor_library&tabs_group=theme' ), __( 'Elementor > Templates', 'seo-boster' ) );
+		}
+		if ( 'existing' === $s['mode'] ) {
+			return array( function_exists( 'wp_is_block_theme' ) && wp_is_block_theme() ? admin_url( 'site-editor.php' ) : admin_url( 'customize.php' ), __( 'Theme Design', 'seo-boster' ) );
+		}
 		return array( admin_url( 'admin.php?page=seo-boster-area-pages&tab=layout' ), __( 'Page layout', 'seo-boster' ) );
+	}
+
+	/**
+	 * Switch Area Pages back to keeping the site's existing design and optionally disable plugin template overrides.
+	 *
+	 * @param bool $disable_installed_templates Disable SEO Boster's installed Divi/Elementor templates if any.
+	 */
+	public static function keep_existing( $disable_installed_templates = false ) {
+		$s = self::settings();
+		if ( $disable_installed_templates ) {
+			if ( ! empty( $s['divi_template'] ) && 'et_template' === get_post_type( (int) $s['divi_template'] ) ) {
+				update_post_meta( (int) $s['divi_template'], '_et_enabled', '0' );
+				if ( class_exists( 'ET_Core_PageResource' ) && method_exists( 'ET_Core_PageResource', 'remove_static_resources' ) ) {
+					ET_Core_PageResource::remove_static_resources( 'all', 'all' );
+				}
+			}
+			if ( ! empty( $s['el_template'] ) && 'elementor_library' === get_post_type( (int) $s['el_template'] ) ) {
+				delete_post_meta( (int) $s['el_template'], '_elementor_conditions' );
+				$all = get_option( 'elementor_pro_theme_builder_conditions', array() );
+				if ( is_array( $all ) && isset( $all['single'][ (int) $s['el_template'] ] ) ) {
+					unset( $all['single'][ (int) $s['el_template'] ] );
+					update_option( 'elementor_pro_theme_builder_conditions', $all );
+				}
+				if ( class_exists( '\Elementor\Plugin' ) && isset( \Elementor\Plugin::$instance->files_manager ) ) {
+					\Elementor\Plugin::$instance->files_manager->clear_cache();
+				}
+			}
+		}
+		self::save( array( 'mode' => 'existing' ) );
 	}
 
 	private static function rgb( $hex ) {

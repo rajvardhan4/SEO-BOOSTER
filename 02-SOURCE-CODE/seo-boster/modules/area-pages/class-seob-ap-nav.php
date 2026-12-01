@@ -31,7 +31,7 @@ class SEOB_AP_Nav {
 				'loc_order' => array(),
 				'svc_order' => array(),
 				'items'     => array(),
-				'auto'      => 1,
+				'auto'      => 0,
 				'hub_id'    => 0,
 				'hub_title' => 'Areas We Serve',
 				'hub_intro' => 'We proudly serve customers across these areas. Choose your location to see the services we offer near you.',

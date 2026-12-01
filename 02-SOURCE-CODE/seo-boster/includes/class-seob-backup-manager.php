@@ -52,6 +52,9 @@ class SEOB_Backup_Manager {
 			'meta_desc'               => get_post_meta( $post_id, 'meta_desc', true ),
 			'_seob_ap_keyword'        => get_post_meta( $post_id, '_seob_ap_keyword', true ),
 			'_thumbnail_id'           => get_post_meta( $post_id, '_thumbnail_id', true ),
+			'_wp_page_template'       => get_post_meta( $post_id, '_wp_page_template', true ),
+			'_et_pb_page_layout'      => get_post_meta( $post_id, '_et_pb_page_layout', true ),
+			'_et_pb_show_title'       => get_post_meta( $post_id, '_et_pb_show_title', true ),
 		);
 
 		// 3. Raw Elementor JSON (kept raw to preserve exact builder layout).

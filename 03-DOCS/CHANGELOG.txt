@@ -4,7 +4,7 @@ Tags: seo, keywords, on-page seo, yoast, rank math, semrush, keyword research, s
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 2.3.0
+Stable tag: 2.4.0
 License: GPLv2 or later
 
 Comprehensive Agency-Grade SEO Automation Suite. Built-in SEMrush Live API Engine & Autonomous Keyword Research / Search Volume Intelligence, Rich JSON-LD Schema Markup Engine, Deterministic Rank Math 85+ Scorer, Divi Image Alt Fixer, and 1-Click Rollback Safeguards.
@@ -45,6 +45,15 @@ run can be undone in one click from the report.
 * Delete the plugin and uninstall.php removes its table, options and page data.
 
 == Changelog ==
+
+= 2.4.0 =
+* Existing Site Design Protection (Zero Forced Design Override on Install):
+  - Default design mode on fresh install changed to `existing` so SEO Boster never overrides existing Area Pages or site templates on install (`SEOB_AP_Design::settings()`, `SEOB_AP_Style`).
+  - Automatic navigation menu sync on install disabled (`SEOB_AP_Nav::settings()`) so existing client menus stay untouched.
+* Content & Image Updater > 3. Design & Style (Keep Existing) (`class-seob-cu-designer.php`):
+  - Active Design Guard banner & per-row `Edit Design` links (Divi Visual Builder, Elementor, Theme Customizer) + 1-click "Disable Plugin Template Override".
+  - Optional Non-Destructive Design Tweaks (off/blank by default): scoped colors, H1/H2/body typography sizes, container width, section padding, button/image radius, hide title, and sanitized Custom CSS.
+  - Bulk Brand Color Swapper (Divi / Elementor pages & active Divi Theme Builder body layouts) and Bulk Page Template / Divi Layout Updater with pre-update Snapshot Rollback (`_wp_page_template`, `_et_pb_page_layout`, `_et_pb_show_title`).
 
 = 2.3.0 =
 * New Standalone Module: Content & Image Updater (Bulk Existing Pages Differentiator):

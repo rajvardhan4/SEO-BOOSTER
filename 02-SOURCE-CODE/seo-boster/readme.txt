@@ -4,7 +4,7 @@ Tags: seo, keywords, on-page seo, yoast, rank math, semrush, keyword research, s
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 2.3.0
+Stable tag: 2.4.0
 License: GPLv2 or later
 
 Comprehensive Agency-Grade SEO Automation Suite. Built-in Autonomous Keyword Research & Search Volume Engine (SEMrush Alternative), Rich JSON-LD Schema Markup Engine, Deterministic Rank Math 85+ Scorer, Divi Image Alt Fixer, and 1-Click Rollback Safeguards.
@@ -107,6 +107,27 @@ Drag locations and services to set the order for both.
 Everything is stored in each site's own database. Nothing is shared between sites.
 
 == Changelog ==
+= 2.4.0 =
+* Existing Site Design Protection (Zero Forced Template Override on Install):
+  - Default design mode on fresh install changed from built-in override to `existing` (keeps the site's current Divi Theme Builder, Elementor, or WordPress theme design untouched on activation).
+  - Live navigation menu is no longer auto-modified on plugin activation when existing Area pages already exist.
+* Content & Image Updater > 3. Design & Style (Keep Existing):
+  - Active Design Guard banner with 1-click "Keep Site's Original Design (Turn Off Override)" button and direct links to Divi Visual Builder, Theme Builder, Elementor, or Customizer.
+  - Optional Non-Destructive Visual & CSS Tweaks (all blank/off by default): tweak heading/text/link/button colors, H1/H2/body sizes, spacing, corner radius, hide title, or custom CSS cleanly on top of existing design.
+  - Bulk Brand Color Swapper (Divi / Elementor) & Bulk Page Template / Divi Layout Updater with automatic rollback snapshots (`_wp_page_template`, `_et_pb_page_layout`, `_et_pb_show_title`).
+
+= 2.3.0 =
+* New Standalone Module: Content & Image Updater (`modules/content-updater/`):
+  - Scans existing client pages (ACF, Divi, Elementor, Gutenberg/Classic), detects city-normalized Duplicate % and shared photos.
+  - Rewrites content uniquely per page with anti-duplicate memory and creative local angles without breaking builder design or URL slugs.
+  - Bulk swaps unique photos (Magnific, Media Library rotation, Pexels, Custom Multi-Photo Pool) and provides Zero-AI Bulk Find & Replace with Dry-Run preview and 1-Click Rollback snapshots.
+
+= 2.2.0 =
+* Built-in SEMrush Live v4 API engine + default agency PAT key with zero-downtime Google Suggest fallback.
+
+= 2.1.0 =
+* Autonomous Keyword Research & Search Volume engine (live Google Suggest 5 intent seeds, search volume, KD%, CPC, CSV export).
+
 = 2.0.0 =
 * Complete Integration of SEO Pilot Architecture and Rich Schema Engine.
 * Rich JSON-LD Schema on Every Page: LocalBusiness / Organization, Service schema, FAQPage schema (auto-extracted from ACF fields and Divi accordions), BreadcrumbList, and WebPage schema.

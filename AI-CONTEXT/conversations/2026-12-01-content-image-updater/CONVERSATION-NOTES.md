@@ -39,3 +39,23 @@
   - PHP 8.2.29 lint across all 50 `.php` files in `02-SOURCE-CODE/seo-boster`: 0 syntax errors.
   - Integration harness `06-TEST-TOOLS/test-content-updater.php`: All 6 integration tests passed (Exit Code 0).
   - Built `01-PLUGIN-INSTALL/seo-boster-v2.3.0.zip` (`251,140` bytes) and verified via `06-TEST-TOOLS/verify-zip.ps1`: 62 entries, `seo-boster/seo-boster.php` present, 0 backslash entries.
+
+---
+
+## 4. Follow-Up Request & Implementation: Existing Design Protection + Design & Style Controls (v2.4.0)
+- **User Request Summary (Paraphrase):**
+  - User stated they do NOT want the plugin's own built-in design forced on install (`"abhi jo design ha jo plugin ko install hoti hae hoti ha wo muje nahi chaiye"`).
+  - In `Content & Image Updater`, the site's already-used design must stay intact, AND if the user wants to make design changes, they should be able to do so easily (`"jjo desgin use ho rahi ha wo he ho and kuch change krna ho toh wo mein kr pau esa"`).
+- **Changes Made (v2.4.0):**
+  - **Root Fix (`class-seob-ap-design.php`, `class-seob-ap-style.php`, `class-seob-ap-nav.php`, `class-seob-area-pages.php`):**
+    - Changed `SEOB_AP_Design::settings()` default `'mode'` from `'builtin'` to `'existing'` so activating the plugin on an existing site never overrides `areas-we-serve` templates with `single-area.php` or prints Area Pages style overrides.
+    - Added `SEOB_AP_Design::keep_existing()` to switch back to `'existing'` and optionally disable previously installed plugin Divi/Elementor templates.
+    - Changed `SEOB_AP_Nav::settings()` default `'auto'` to `0` on fresh install so existing site header menus are never auto-altered on activation (turns on only when Area Pages generates pages or user saves/adds menu).
+  - **New Design & Style Controller (`modules/content-updater/class-seob-cu-designer.php` + Tab `3. Design & Style (Keep Existing)` in `class-seob-content-updater.php`):**
+    - Active Design Guard banner on Tab 1 + Tab 3 showing exact detected design (Divi Theme Builder, Elementor Pro template, Active Theme), 1-click "Disable Plugin Template Override", and per-row `Edit Design` links (Divi Visual Builder `?et_fb=1`, Elementor editor, or WP Edit).
+    - Optional Non-Destructive Visual & CSS Tweaks (all off/blank by default, scoped via `body_class` `seob-cu-styled` + `wp_head` priority 120): heading/text/link/button colors, H1/H2/body font sizes, line height, container max-width, section padding, button/image radius, hide title banner, and sanitized custom CSS, with 1-click Reset.
+    - Bulk Brand Color Swapper (Divi shortcodes, Elementor JSON, optional active Divi Theme Builder body layouts) & Bulk WP Page Template / Divi Layout (`_et_pb_page_layout`, `_et_pb_show_title`) updater, both protected by `SEOB_Backup_Manager` snapshots (extended to snapshot & restore `_wp_page_template`, `_et_pb_page_layout`, `_et_pb_show_title`).
+- **Checks Run (v2.4.0):**
+  - PHP 8.2.29 lint across all 51 `.php` files in `02-SOURCE-CODE/seo-boster`: 0 syntax errors.
+  - Integration harness `06-TEST-TOOLS/test-content-updater.php`: All 7 integration tests passed (Exit Code 0).
+  - Built `01-PLUGIN-INSTALL/seo-boster-v2.4.0.zip` (`263,107` bytes) and verified via `06-TEST-TOOLS/verify-zip.ps1`: 63 entries, `seo-boster/seo-boster.php` present, 0 backslash entries.

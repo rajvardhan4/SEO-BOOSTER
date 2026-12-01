@@ -264,6 +264,9 @@ class SEOB_AP_Style {
 	}
 
 	public static function body_class( $classes ) {
+		if ( 'existing' === SEOB_AP_Design::settings()['mode'] ) {
+			return $classes;
+		}
 		$s = self::get();
 		if ( $s['on'] && self::has_data() && self::is_area_view() ) {
 			$classes[] = 'seob-match';
@@ -431,6 +434,9 @@ class SEOB_AP_Style {
 	}
 
 	public static function front_css() {
+		if ( 'existing' === SEOB_AP_Design::settings()['mode'] ) {
+			return;
+		}
 		$s = self::get();
 		if ( ! $s['on'] || ! self::has_data() || ! self::is_area_view() ) {
 			return;

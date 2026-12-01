@@ -259,7 +259,7 @@
 .seob-dot.is-failed { background: var(--seob-red); }
 .seob-job-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .seob-job-actions form { margin: 0; }
-.seob-choice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+.seob-choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
 .seob-choice { display: flex; gap: 10px; padding: 16px; border: 2px solid var(--seob-line); border-radius: 12px; cursor: pointer; }
 .seob-choice span { display: flex; flex-direction: column; gap: 4px; color: var(--seob-ink-2); }
 .seob-choice strong { color: var(--seob-ink); }

@@ -1,13 +1,13 @@
 <?php
 /**
- * Self-contained unit & integration test harness for Content & Image Updater (v2.3.0).
+ * Self-contained unit & integration test harness for Content & Image Updater (v2.4.0).
  * Runs under PHP 8.2 CLI using lightweight in-memory WordPress stubs.
  */
 
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'SEOB_DIR', dirname( __DIR__ ) . '/02-SOURCE-CODE/seo-boster/' );
 define( 'SEOB_URL', 'https://example.com/wp-content/plugins/seo-boster/' );
-define( 'SEOB_VERSION', '2.3.0' );
+define( 'SEOB_VERSION', '2.4.0' );
 define( 'DAY_IN_SECONDS', 86400 );
 define( 'HOUR_IN_SECONDS', 3600 );
 
@@ -173,6 +173,16 @@ function attachment_url_to_postid( $u ) { if ( preg_match( '/img-(\d+)\.jpg/', (
 function get_page_by_path( $p ) { return null; }
 function get_theme_mod( $k ) { return 0; }
 function has_blocks( $c ) { return false !== strpos( (string) $c, '<!-- wp:' ); }
+function sanitize_hex_color( $c ) { $c = trim( (string) $c ); return preg_match( '/^#([a-fA-F0-9]{3}|[a-fA-F0-9]{6})$/', $c ) ? $c : ''; }
+function admin_url( $p = '' ) { return 'https://example.com/wp-admin/' . ltrim( (string) $p, '/' ); }
+function add_shortcode( $t, $c ) {}
+function wp_get_theme() { return new class { public function get( $k ) { return 'Divi'; } }; }
+function get_template() { return 'Divi'; }
+function get_post_field( $f, $id ) { $p = get_post( $id ); return ( $p && isset( $p->$f ) ) ? $p->$f : ''; }
+function get_post_type( $id ) { $p = get_post( $id ); return $p ? $p->post_type : ''; }
+function is_singular( $pt = '' ) { return false; }
+function get_queried_object_id() { return 0; }
+function wp_is_block_theme() { return false; }
 function wp_remote_post( $url, $args ) {
 	// Mock AI response returning rewritten keys matching whatever payload keys were requested!
 	$body = json_decode( $args['body'], true );
@@ -228,10 +238,12 @@ require_once SEOB_DIR . 'includes/class-seob-rankmath-bridge.php';
 require_once SEOB_DIR . 'modules/area-pages/class-seob-ap-schema.php';
 require_once SEOB_DIR . 'modules/area-pages/class-seob-ap-ai.php';
 require_once SEOB_DIR . 'modules/area-pages/class-seob-ap-design.php';
+require_once SEOB_DIR . 'modules/area-pages/class-seob-ap-nav.php';
 require_once SEOB_DIR . 'modules/area-pages/class-seob-ap-images.php';
 require_once SEOB_DIR . 'modules/area-pages/class-seob-ap-writer.php';
 require_once SEOB_DIR . 'modules/content-updater/class-seob-cu-analyzer.php';
 require_once SEOB_DIR . 'modules/content-updater/class-seob-cu-transformer.php';
+require_once SEOB_DIR . 'modules/content-updater/class-seob-cu-designer.php';
 
 // Configure mock AI key & mock media attachments.
 SEOB_AP_AI::save( 'openai', 'gpt-4.1-mini', 'sk-test-1234567890' );
@@ -442,4 +454,56 @@ assert( ! is_wp_error( $res_exp ) );
 assert( '' !== get_post_meta( 101, 'faq_4_heading', true ), 'expand_seo mode should populate empty FAQ slots!' );
 assert( true === SEOB_Backup_Manager::rollback( 101 ) );
 
-echo "\nALL 6 INTEGRATION TESTS PASSED SUCCESSFULLY!\n";
+echo "\n=== Test 7: Existing Design Protection, Style Tweaks, Color Swapper & Layout Attributes ===\n";
+assert( 'existing' === SEOB_AP_Design::settings()['mode'], 'Fresh install must default to existing design (never force builtin)!' );
+assert( 0 === SEOB_AP_Nav::settings()['auto'], 'Fresh install must NOT auto-modify site nav menu!' );
+
+$det_clean = SEOB_CU_Designer::detect_active_design( 'areas-we-serve' );
+assert( false === $det_clean['plugin_override'], 'No plugin override should be active on install!' );
+
+// Simulate an older site that had builtin override active, then restore existing design in 1 click!
+SEOB_AP_Design::save( array( 'mode' => 'builtin' ) );
+$det_over = SEOB_CU_Designer::detect_active_design( 'areas-we-serve' );
+assert( true === $det_over['plugin_override'] );
+SEOB_AP_Design::keep_existing( true );
+assert( 'existing' === SEOB_AP_Design::settings()['mode'] );
+
+// Tweaks disabled by default => empty CSS; enabled => clean sanitized scoped CSS!
+$tw_off = SEOB_CU_Designer::tweaks();
+assert( '' === SEOB_CU_Designer::build_tweaks_css( $tw_off ) );
+$tw_saved = SEOB_CU_Designer::save_tweaks( array(
+	'on'            => 1,
+	'post_types'    => array( 'areas-we-serve' ),
+	'heading_color' => '#1b6d87',
+	'btn_bg'        => '#ff5500',
+	'btn_radius'    => '12',
+	'custom_css'    => "@import url('bad.css'); .custom-box { padding: 10px; } <script>alert(1)</script>",
+) );
+$tw_css = SEOB_CU_Designer::build_tweaks_css( $tw_saved );
+assert( false !== strpos( $tw_css, 'color:#1b6d87 !important' ) );
+assert( false !== strpos( $tw_css, 'border-radius:12px !important' ) );
+assert( false === strpos( $tw_css, '@import' ) && false === strpos( $tw_css, '<script>' ) );
+SEOB_CU_Designer::reset_tweaks();
+assert( '' === SEOB_CU_Designer::build_tweaks_css( SEOB_CU_Designer::tweaks() ) );
+
+// Color Swapper + Layout Attributes + Rollback test on Divi & Elementor pages!
+$GLOBALS['_posts'][201]->post_content .= '[et_pb_section background_color="#1b6d87"][/et_pb_section]';
+$el_cur = json_decode( get_post_meta( 301, '_elementor_data', true ), true );
+$el_cur[0]['settings'] = array( 'background_color' => '#1b6d87' );
+update_post_meta( 301, '_elementor_data', wp_slash( json_encode( $el_cur ) ) );
+
+$swapped_n = SEOB_CU_Designer::swap_colors( array( 201, 301 ), array( '#1b6d87' => '#0f4c81' ) );
+assert( 2 === $swapped_n, 'Expected both Divi and Elementor pages to swap colors!' );
+assert( false !== strpos( get_post( 201 )->post_content, '#0f4c81' ) );
+$el_swapped = json_decode( get_post_meta( 301, '_elementor_data', true ), true );
+assert( is_array( $el_swapped ) && '#0f4c81' === $el_swapped[0]['settings']['background_color'] );
+
+// Layout attributes + rollback verification!
+update_post_meta( 201, '_et_pb_page_layout', 'et_right_sidebar' );
+$lay_n = SEOB_CU_Designer::apply_layout_attributes( array( 201 ), '', 'et_full_width_page', 'off' );
+assert( 1 === $lay_n );
+assert( 'et_full_width_page' === get_post_meta( 201, '_et_pb_page_layout', true ) );
+assert( true === SEOB_Backup_Manager::rollback( 201 ) );
+assert( 'et_right_sidebar' === get_post_meta( 201, '_et_pb_page_layout', true ), 'Rollback must restore Divi page layout!' );
+
+echo "\nALL 7 INTEGRATION TESTS PASSED SUCCESSFULLY!\n";
