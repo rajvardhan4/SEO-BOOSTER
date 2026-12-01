@@ -3,7 +3,7 @@
 Is folder mein SEO Boster plugin ka **sab kuch** hai: install hone wala plugin, poora code, saare documents, design layouts, aapki original files, testing scripts, screenshots aur chat history.
 Agar kisi aur (developer ya AI) se aage kaam karwana ho, toh yeh folder do. Agar woh theek se na kare, toh isi folder se dobara shuru kar sakte ho, kuch bhi khoya nahi jaayega.
 
-**Latest version: 2.2.0** (`01-PLUGIN-INSTALL/seo-boster-v2.2.0.zip` - includes Built-in SEMrush Live API Engine & Default Agency Key, Autonomous Keyword Research, SEO Pilot 6 Pillars & Rich Schema on all pages)
+**Latest version: 2.3.0** (`01-PLUGIN-INSTALL/seo-boster-v2.3.0.zip` - includes Standalone Existing Pages Content & Image Updater, Built-in SEMrush Live API Engine, Autonomous Keyword Research, SEO Pilot 6 Pillars & Rich Schema)
 
 ---
 

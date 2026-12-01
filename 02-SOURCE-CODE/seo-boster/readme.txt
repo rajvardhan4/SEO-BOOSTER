@@ -4,7 +4,7 @@ Tags: seo, keywords, on-page seo, yoast, rank math, semrush, keyword research, s
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 2.2.0
+Stable tag: 2.3.0
 License: GPLv2 or later
 
 Comprehensive Agency-Grade SEO Automation Suite. Built-in Autonomous Keyword Research & Search Volume Engine (SEMrush Alternative), Rich JSON-LD Schema Markup Engine, Deterministic Rank Math 85+ Scorer, Divi Image Alt Fixer, and 1-Click Rollback Safeguards.
@@ -182,6 +182,15 @@ Everything is stored in each site's own database. Nothing is shared between site
 * "Show my models" lists the models your key can use. Leave the model empty and the plugin picks a good
   one itself, and picks another automatically if a model name stops working.
 * Requests adjust themselves when a provider does not accept a setting (JSON mode, token limit).
+
+= 2.3.0 =
+* New Standalone Module: Content & Image Updater (Bulk Existing Pages Differentiator):
+  - Designed for client sites where Area Pages or normal pages ALREADY exist on WordPress.
+  - Smart Scanner & Duplicate Detector: Scans existing pages across ACF, Divi Builder, Elementor, and Gutenberg/Classic HTML, flagging city-masked template duplication %, thin pages (<450 words), and shared images.
+  - 1-Click Unique Content Differentiation: Bulk rewrites headings, body paragraphs, boxes, and FAQs per page with anti-duplicate memory and creative local angles so no two city pages share copy (preserves page builder styles, shortcode attributes, and URL slugs).
+  - Bulk Unique Image Swapper (Zero-AI capable): Assigns unique photos per page via Magnific Stock Photos, Smart Media Library Rotation (+ Pexels), or Custom Multi-Photo Pool with SEO filenames and localized alt attributes.
+  - Bulk Find & Replace (Zero-AI): Safe dry-run preview & apply across ACF fields, Divi shortcodes, Elementor JSON widgets, post content, and SEO meta.
+  - Background Batch Queue (`seob_cu_jobs` / `seob_cu_items`) with parallel AJAX workers, Cron fallback, Before/After metrics, and 1-Click Individual & Full-Batch Rollback snapshots (including Featured Image & Elementor JSON).
 
 = 2.2.0 =
 * Built-in SEMrush Live API Engine & Default Agency PAT Key:

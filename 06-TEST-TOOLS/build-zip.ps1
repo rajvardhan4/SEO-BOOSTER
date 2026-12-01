@@ -2,7 +2,7 @@ Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $sourceDir = "c:\Users\digit\OneDrive\Desktop\SEO-Boster-PROJECT\02-SOURCE-CODE\seo-boster"
-$zipPath = "c:\Users\digit\OneDrive\Desktop\SEO-Boster-PROJECT\01-PLUGIN-INSTALL\seo-boster-v2.2.0.zip"
+$zipPath = "c:\Users\digit\OneDrive\Desktop\SEO-Boster-PROJECT\01-PLUGIN-INSTALL\seo-boster-v2.3.0.zip"
 
 if (Test-Path $zipPath) {
     Remove-Item $zipPath -Force

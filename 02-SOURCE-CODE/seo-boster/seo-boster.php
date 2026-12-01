@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       SEO Boster
  * Description:       Modular SEO toolkit. Keyword Adder puts each keyword on the right page and reports the exact line. Area Pages builds every Service x Location page with AI content, images, SEO meta and your design.
- * Version:           2.2.0
+ * Version:           2.3.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Rajvardhan Singh Rathore
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SEOB_VERSION', '2.2.0' );
+define( 'SEOB_VERSION', '2.3.0' );
 define( 'SEOB_FILE', __FILE__ );
 define( 'SEOB_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SEOB_URL', plugin_dir_url( __FILE__ ) );
@@ -53,12 +53,17 @@ require_once SEOB_DIR . 'modules/area-pages/class-seob-area-pages.php';
 require_once SEOB_DIR . 'modules/core-pages/class-seob-core-pages.php';
 require_once SEOB_DIR . 'modules/schema/class-seob-schema-module.php';
 require_once SEOB_DIR . 'modules/keyword-research/class-seob-keyword-research-module.php';
+require_once SEOB_DIR . 'modules/content-updater/class-seob-cu-analyzer.php';
+require_once SEOB_DIR . 'modules/content-updater/class-seob-cu-transformer.php';
+require_once SEOB_DIR . 'modules/content-updater/class-seob-cu-jobs.php';
+require_once SEOB_DIR . 'modules/content-updater/class-seob-content-updater.php';
 
 register_activation_hook(
 	__FILE__,
 	static function () {
 		SEOB_DB::install();
 		SEOB_AP_Jobs::install();
+		SEOB_CU_Jobs::install();
 		update_option( 'seob_flush_rewrite', 1, false );
 	}
 );
@@ -66,6 +71,7 @@ register_deactivation_hook(
 	__FILE__,
 	static function () {
 		wp_clear_scheduled_hook( 'seob_ap_run_jobs' );
+		wp_clear_scheduled_hook( 'seob_cu_run_jobs' );
 	}
 );
 

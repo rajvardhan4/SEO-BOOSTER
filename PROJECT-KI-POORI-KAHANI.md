@@ -48,6 +48,9 @@ Versions ke saath kya bana:
 | 1.8.5 | Demo site par buttons alag dikh rahe the, white text halke color par tha, phone par Contact button chhupa tha, FAQ chhota tha. Sab fix |
 | 1.9.0 | Aapka naya Theme Builder layout (5 sections). Har site ke colors aur typography automatic. Image grid mein sirf woh photos jo template use karta hai |
 | 2.0.0 | SEO Pilot ke saare features aur Rich Schema: Har page par schema (LocalBusiness, Service, FAQ, Breadcrumbs), Core Pages optimizer (Home, About, Services), SEMrush CSV drop-in aur keyword clustering, Rank Math 85+ formula, Divi Blurb alt fix (filter + shortcode), Review & Approval table, 1-Click Rollback snapshots |
+| 2.1.0 | Autonomous Keyword Research & Search Volume engine (Google Suggest 5 intent seeds, volume, KD%, CPC, 1-click transfer) |
+| 2.2.0 | Built-in SEMrush Live v4 API engine + default agency PAT token + zero-downtime Google Suggest fallback |
+| 2.3.0 | Naya alag module: **Content & Image Updater** (purane client sites par jahan Area Pages / pages pehle se bane hon, wahan 1 click mein sab par alag-alag unique content, unique photos aur Bulk Find & Replace, safety snapshot rollback ke saath) |
 
 ## 4. Sites jahan test hua
 

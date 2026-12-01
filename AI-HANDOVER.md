@@ -1,9 +1,9 @@
 # AI Handover: SEO Boster (with SEO Pilot Integration, Rich Schema & SEMrush Live Engine)
 
-**Project Name:** SEO Boster (with SEO Pilot Architecture, Rich Schema Engine, Autonomous Keyword Engine & SEMrush Live API)  
+**Project Name:** SEO Boster (with Standalone Content & Image Updater, SEO Pilot Architecture, Rich Schema Engine, Autonomous Keyword Engine & SEMrush Live API)  
 **Author / Plugin Name:** Rajvardhan Singh Rathore / SEO Boster  
-**Last Updated:** 2026-11-20 11:40:00 IST (Asia/Kolkata)  
-**Current Plugin Version:** **2.2.0** (`01-PLUGIN-INSTALL/seo-boster-v2.2.0.zip`)  
+**Last Updated:** 2026-12-01 17:26:00 IST (Asia/Kolkata)  
+**Current Plugin Version:** **2.3.0** (`01-PLUGIN-INSTALL/seo-boster-v2.3.0.zip`)  
 **Target Environment:** WordPress 6.0+ (PHP 7.4+), Divi 4+, Elementor Pro, ACF Pro, Rank Math SEO / Yoast SEO  
 
 ---
@@ -40,6 +40,7 @@
 | R013 | Rich JSON-LD Schema Markup Engine on All Pages: LocalBusiness / Organization, Service schema, FAQPage schema (auto-extracted from ACF fields and Divi accordions), BreadcrumbList, WebPage schema with dedicated settings dashboard. | User Request (2026-11-20) | Completed (v2.0.0) |
 | R014 | Autonomous Keyword Research & Search Volume Engine: In-plugin SEMrush alternative querying live Google Suggest API across 5 intent seeds; calculating realistic monthly Search Volume, KD% difficulty (0-100), Intent Badges, estimated CPC, with 1-click pipe to Area Pages and Keyword Adder, plus CSV export. | User Request (2026-11-20) | Completed (v2.1.0) |
 | R015 | Built-in SEMrush Live API Engine & Default PAT Token: Embed agency SEMrush PAT token (`semrtkn-pat-...`) as default in `includes/agency-config.php`, live v4 API integration with 7-day metric cache, 1-click connection tester, and automatic zero-downtime fallback to live Google Suggest engine. | User Request (2026-11-20) | Completed (v2.2.0) |
+| R016 | Standalone Existing Pages Content & Image Updater (`modules/content-updater/`): Separate module for existing client sites where Area Pages or normal pages already exist. Scans ACF, Divi, Elementor, and WP Block pages; flags duplicate content % & shared photos; rewrites content uniquely per page with anti-duplicate memory & creative local angles (preserving design/slugs); swaps unique photos per page (Magnific, Media Library rotation, Pexels, Custom Multi-Photo Pool); includes Zero-AI Bulk Find & Replace with Dry-Run preview and pre-update Snapshot + Batch Rollback. | User Request (2026-12-01) | Completed (v2.3.0) |
 
 ---
 
@@ -55,14 +56,18 @@
   - Zero-downtime fallback: If token returns 403 (needs active API units or permissions), plugin displays a clear status and seamlessly uses the live Google Suggest engine without breaking client workflows.
   - 1-Click "Test Connection" status checker in Keyword Research admin panel.
   - Data Source badges (`SEMrush` or `Live Google`) per keyword in results table and CSV exports.
+- **D005 (Standalone Existing Pages Updater - v2.3.0):**
+  - Kept completely separate in `modules/content-updater/` (`SEOB_Content_Updater`, `SEOB_CU_Analyzer`, `SEOB_CU_Transformer`, `SEOB_CU_Jobs`) so Area Pages creation & Core Pages modules remain untouched.
+  - Supports 4 storage layers automatically: ACF fields, Divi Builder shortcodes (preserving `_builder_version`, styles, and `@ET-DC@` dynamic bindings), Elementor `_elementor_data` JSON widgets, and Gutenberg/Classic HTML.
+  - Extended `SEOB_Backup_Manager` to also snapshot `_thumbnail_id`, `_elementor_data`, and raw ACF postmeta values so Elementor and featured images restore cleanly on rollback.
 
 ---
 
 ## 4. Current State & Site Inventory
 
-- **Git Repository:** `https://github.com/rajvardhan4/SEO-BOOSTER.git` (Branch `main` - Up to date, verified clean working tree).
-- **Plugin Source:** `02-SOURCE-CODE/seo-boster/` (v2.2.0 - all 45 PHP files passed PHP 8.2 linting with 0 errors).
-- **Installable Zip:** `01-PLUGIN-INSTALL/seo-boster-v2.2.0.zip` (208 KB, strict POSIX forward-slash entries, verified extraction).
+- **Git Repository:** `https://github.com/rajvardhan4/SEO-BOOSTER.git` (Branch `main` - Up to date).
+- **Plugin Source:** `02-SOURCE-CODE/seo-boster/` (v2.3.0 - all 50 PHP files passed PHP 8.2.29 linting with 0 errors; all 6 integration tests in `06-TEST-TOOLS/test-content-updater.php` passed).
+- **Installable Zip:** `01-PLUGIN-INSTALL/seo-boster-v2.3.0.zip` (251,140 bytes, 62 entries, strict POSIX forward-slash paths, 0 backslashes, verified).
 - **Credentials:**
   - Magnific Agency Key: configured in `includes/agency-config.php`
   - SEMrush Agency PAT Token: configured in `includes/agency-config.php`
@@ -76,8 +81,9 @@
 
 ## 5. Next Actions
 
-1. User uploads `seo-boster-v2.2.0.zip` to WordPress (Plugins > Add New > Upload Plugin > Replace current with uploaded).
-2. Go to **SEO Boster > Keyword Research**:
-   - Check SEMrush API status card (shows "Agency Default Active").
-   - Click "Test Connection" to test live API handshake.
-   - Run keyword discovery: returns live volume, KD%, intent, CPC, and data source badges.
+1. Upload `01-PLUGIN-INSTALL/seo-boster-v2.3.0.zip` to any client WordPress site (Plugins > Add New > Upload Plugin > Replace current with uploaded).
+2. On existing client sites where Area Pages / site pages already exist, open **SEO Boster > Content & Image Updater**:
+   - Select the Post Type (defaults to `areas-we-serve` if present) and review Duplicate Risk % + Shared Images.
+   - Select pages (or click Quick Select: `Duplicate Text (>=35%)` / `Shared / No Photos`).
+   - Pick Content Rewrite mode (requires AI key) and/or Image Swapper mode (Magnific, Media Library, or Custom Multi-Photo Pool - works even with Zero AI), then run batch with automatic pre-update safety snapshots.
+   - Or use Tab 2 **Bulk Find & Replace (No AI)** with Dry-Run preview for instant phone/URL/brand text updates.

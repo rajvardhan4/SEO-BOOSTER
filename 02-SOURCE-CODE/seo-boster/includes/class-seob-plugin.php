@@ -45,6 +45,7 @@ final class SEOB_Plugin {
 		return array(
 			new SEOB_Keyword_Adder(),
 			new SEOB_Area_Pages(),
+			new SEOB_Content_Updater(),
 			new SEOB_Core_Pages(),
 			new SEOB_Schema_Module(),
 			new SEOB_Keyword_Research_Module(),
