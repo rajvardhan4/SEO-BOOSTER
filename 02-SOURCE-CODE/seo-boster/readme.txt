@@ -4,7 +4,7 @@ Tags: seo, keywords, on-page seo, yoast, rank math, semrush, keyword research, s
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 2.4.0
+Stable tag: 2.5.0
 License: GPLv2 or later
 
 Comprehensive Agency-Grade SEO Automation Suite. Built-in Autonomous Keyword Research & Search Volume Engine (SEMrush Alternative), Rich JSON-LD Schema Markup Engine, Deterministic Rank Math 85+ Scorer, Divi Image Alt Fixer, and 1-Click Rollback Safeguards.
@@ -107,6 +107,12 @@ Drag locations and services to set the order for both.
 Everything is stored in each site's own database. Nothing is shared between sites.
 
 == Changelog ==
+= 2.5.0 =
+* Top-Level 1-Click Master Undo ("Restore Everything Back to Original"):
+  - Added a prominent Top Master Restore bar across all Content & Image Updater tabs showing exact count of modified pages/templates.
+  - Preserves a first-ever pristine original snapshot (`_seob_cu_original_snapshot`) across multi-step edits (Content Rewrite, Image Swaps, Find & Replace, Color Swaps, Layout Updates) in addition to single-step rollback (`_seob_backup_snapshot`).
+  - Clicking "Restore Everything Back to Original" reverts every modified page, Theme Builder template, image, color, layout meta, SEO meta, and custom style tweak back to the exact state before any changes were made.
+
 = 2.4.0 =
 * Existing Site Design Protection (Zero Forced Template Override on Install):
   - Default design mode on fresh install changed from built-in override to `existing` (keeps the site's current Divi Theme Builder, Elementor, or WordPress theme design untouched on activation).

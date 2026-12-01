@@ -357,6 +357,7 @@ class SEOB_CU_Jobs {
 			if ( $it->post_id && 'done' === $it->status && current_user_can( 'edit_post', $it->post_id ) ) {
 				$res = SEOB_Backup_Manager::rollback( (int) $it->post_id );
 				if ( true === $res ) {
+					SEOB_Backup_Manager::maybe_clear_original_after_single_rollback( (int) $it->post_id );
 					delete_post_meta( (int) $it->post_id, '_seob_cu_updated' );
 					self::update_item( $it->id, array( 'status' => 'rolled_back', 'message' => __( 'Restored from pre-job snapshot', 'seo-boster' ) ) );
 					++$n;
@@ -364,5 +365,21 @@ class SEOB_CU_Jobs {
 			}
 		}
 		return $n;
+	}
+
+	/**
+	 * Pause any running jobs and mark updated items as rolled back during Master Restore.
+	 */
+	public static function mark_all_rolled_back() {
+		global $wpdb;
+		if ( ! isset( $wpdb ) || ! is_object( $wpdb ) ) {
+			return;
+		}
+		$jt = self::jobs_table();
+		$it = self::items_table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+		$wpdb->query( "UPDATE {$jt} SET status = 'paused' WHERE status = 'running'" );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+		$wpdb->query( $wpdb->prepare( "UPDATE {$it} SET status = 'rolled_back', message = %s, updated_at = %s WHERE status = 'done'", __( 'Restored via Master Restore Everything', 'seo-boster' ), current_time( 'mysql' ) ) );
 	}
 }

@@ -62,6 +62,7 @@ class SEOB_Content_Updater extends SEOB_Module {
 			add_action( 'admin_post_seob_cu_save_tweaks', array( $this, 'handle_save_tweaks' ) );
 			add_action( 'admin_post_seob_cu_swap_colors', array( $this, 'handle_swap_colors' ) );
 			add_action( 'admin_post_seob_cu_apply_layout', array( $this, 'handle_apply_layout' ) );
+			add_action( 'admin_post_seob_cu_restore_all', array( $this, 'handle_restore_everything' ) );
 			add_action( 'admin_post_seob_cu_save_settings', array( $this, 'handle_save_settings' ) );
 			add_action( 'wp_ajax_seob_cu_step', array( $this, 'ajax_step' ) );
 			add_action( 'wp_ajax_seob_cu_fr_preview', array( $this, 'ajax_fr_preview' ) );
@@ -240,6 +241,7 @@ class SEOB_Content_Updater extends SEOB_Module {
 			set_transient( 'seob_cu_err_' . get_current_user_id(), $res->get_error_message(), 60 );
 			SEOB_Security::redirect( $this->admin_url( array( 'tab' => $back_tab, 'seob_msg' => 'error' ) ) );
 		}
+		SEOB_Backup_Manager::maybe_clear_original_after_single_rollback( $post_id );
 		delete_post_meta( $post_id, '_seob_cu_updated' );
 
 		$args = array( 'tab' => $back_tab, 'seob_msg' => 'rolled_back' );
@@ -455,6 +457,40 @@ class SEOB_Content_Updater extends SEOB_Module {
 		SEOB_Security::redirect( $this->admin_url( array( 'tab' => 'design', 'cu_pt' => $post_type, 'seob_msg' => 'layout_applied', 'n' => $n ) ) );
 	}
 
+	/**
+	 * Restore EVERY page, template, image, color, SEO meta, and style tweak touched by
+	 * Content & Image Updater back to its exact pristine original state.
+	 *
+	 * @return int Count of pages/templates restored.
+	 */
+	public static function restore_all_to_original() {
+		if ( class_exists( 'SEOB_CU_Jobs' ) ) {
+			SEOB_CU_Jobs::mark_all_rolled_back();
+		}
+		$restored = SEOB_Backup_Manager::restore_all_originals();
+		if ( class_exists( 'SEOB_CU_Designer' ) ) {
+			SEOB_CU_Designer::reset_tweaks();
+		}
+		if ( class_exists( 'SEOB_AP_Design' ) ) {
+			SEOB_AP_Design::keep_existing( false );
+		}
+		if ( did_action( 'elementor/loaded' ) && class_exists( '\Elementor\Plugin' ) && isset( \Elementor\Plugin::$instance->files_manager ) ) {
+			\Elementor\Plugin::$instance->files_manager->clear_cache();
+		}
+		if ( class_exists( 'ET_Core_PageResource' ) && method_exists( 'ET_Core_PageResource', 'remove_static_resources' ) ) {
+			ET_Core_PageResource::remove_static_resources( 'all', 'all' );
+		}
+		return (int) $restored;
+	}
+
+	public function handle_restore_everything() {
+		SEOB_Security::verify( 'seob_cu_restore_all' );
+		$back_tab = sanitize_key( SEOB_Security::post_text( 'back_tab' ) );
+		$back_tab = in_array( $back_tab, array( 'scan', 'replace', 'design', 'jobs', 'settings' ), true ) ? $back_tab : 'scan';
+		$n        = self::restore_all_to_original();
+		SEOB_Security::redirect( $this->admin_url( array( 'tab' => $back_tab, 'seob_msg' => 'restored_all', 'n' => $n ) ) );
+	}
+
 	/* ==================================================================
 	 * UI Rendering
 	 * ================================================================== */
@@ -505,6 +541,8 @@ class SEOB_Content_Updater extends SEOB_Module {
 				'colors_swapped'  => array( 'success', sprintf( __( 'Swapped brand colors across %d pages/templates (snapshots saved for rollback).', 'seo-boster' ), $n ) ),
 				/* translators: %d count */
 				'layout_applied'  => array( 'success', sprintf( __( 'Updated page template / Divi layout settings on %d pages (snapshots saved for rollback).', 'seo-boster' ), $n ) ),
+				/* translators: %d count */
+				'restored_all'    => array( 'success', sprintf( __( 'Everything restored back to original! %d modified pages/templates, images, colors, SEO meta, and style tweaks are now exactly as they were before.', 'seo-boster' ), $n ) ),
 				'settings_saved'  => array( 'success', __( 'AI & Image settings saved.', 'seo-boster' ) ),
 				/* translators: 1: provider, 2: model */
 				'ai_ok'           => array( 'success', sprintf( __( 'AI Connected! %1$s (%2$s) is ready.', 'seo-boster' ), SEOB_AP_AI::info()['name'], SEOB_AP_AI::model() ) ),
@@ -513,6 +551,49 @@ class SEOB_Content_Updater extends SEOB_Module {
 				'error'           => array( 'error', $err ? $err : __( 'Action failed.', 'seo-boster' ) ),
 			)
 		);
+
+		$orig_count = count( SEOB_Backup_Manager::original_snapshot_post_ids() );
+		$tweaks_on  = ! empty( SEOB_CU_Designer::tweaks()['on'] );
+		$has_edits  = ( $orig_count > 0 || $tweaks_on );
+		?>
+		<!-- Top 1-Click Master Restore Bar (Always visible across all tabs) -->
+		<div class="seob-card" style="padding: 13px 18px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-left: 4px solid <?php echo $has_edits ? '#c92a2a' : '#2f9e44'; ?>; background: <?php echo $has_edits ? '#fff8f8' : '#ffffff'; ?>;">
+			<div>
+				<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+					<span class="dashicons <?php echo $has_edits ? 'dashicons-backup' : 'dashicons-shield-alt'; ?>" style="color: <?php echo $has_edits ? '#c92a2a' : '#2f9e44'; ?>;"></span>
+					<strong>
+						<?php
+						if ( $has_edits ) {
+							echo esc_html( sprintf( __( '1-Click Master Undo Available (%d pages/templates backed up)', 'seo-boster' ), $orig_count ) );
+						} else {
+							esc_html_e( 'Auto-Backup Protection Active (Original State Saved Before Any Edit)', 'seo-boster' );
+						}
+						?>
+					</strong>
+					<?php if ( $tweaks_on ) : ?>
+						<span class="seob-badge seob-badge-low"><?php esc_html_e( 'Style Tweaks Active', 'seo-boster' ); ?></span>
+					<?php endif; ?>
+				</div>
+				<p class="seob-help" style="margin: 3px 0 0 28px;">
+					<?php esc_html_e( 'If any issue happens or you want to revert everything, click the button on the right to restore all content, images, colors, templates, SEO meta & style tweaks back to how they were before.', 'seo-boster' ); ?>
+				</p>
+			</div>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin: 0;">
+				<?php SEOB_Security::field( 'seob_cu_restore_all' ); ?>
+				<input type="hidden" name="action" value="seob_cu_restore_all" />
+				<input type="hidden" name="back_tab" value="<?php echo esc_attr( $tab ); ?>" />
+				<?php if ( $has_edits ) : ?>
+					<button type="submit" class="seob-btn seob-btn-ghost seob-danger" style="border-color: #c92a2a; font-weight: 700;" onclick="return confirm('<?php esc_attr_e( 'Restore ALL content, images, colors, templates, SEO meta, and style tweaks back to their exact original state before any update?', 'seo-boster' ); ?>');">
+						<span class="dashicons dashicons-undo"></span> <?php esc_html_e( 'Restore Everything Back to Original', 'seo-boster' ); ?>
+					</button>
+				<?php else : ?>
+					<button type="button" class="seob-btn seob-btn-ghost" disabled style="opacity: 0.65; cursor: default;">
+						<span class="dashicons dashicons-yes"></span> <?php esc_html_e( 'Everything Original (0 Changes)', 'seo-boster' ); ?>
+					</button>
+				<?php endif; ?>
+			</form>
+		</div>
+		<?php
 
 		switch ( $tab ) {
 			case 'replace':

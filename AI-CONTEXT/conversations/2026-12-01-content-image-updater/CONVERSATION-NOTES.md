@@ -59,3 +59,24 @@
   - PHP 8.2.29 lint across all 51 `.php` files in `02-SOURCE-CODE/seo-boster`: 0 syntax errors.
   - Integration harness `06-TEST-TOOLS/test-content-updater.php`: All 7 integration tests passed (Exit Code 0).
   - Built `01-PLUGIN-INSTALL/seo-boster-v2.4.0.zip` (`263,107` bytes) and verified via `06-TEST-TOOLS/verify-zip.ps1`: 63 entries, `seo-boster/seo-boster.php` present, 0 backslash entries.
+
+---
+
+## 5. Follow-Up Request & Implementation: 1-Click Top Master Restore Back to Original (v2.5.0)
+- **User Request Summary (Paraphrase):**
+  - If any issue happens after making updates, there must be one button right at the top so whatever content, images, colors, or design settings were changed get restored completely back to how everything originally was before changes, and push to GitHub.
+- **Changes Made (v2.5.0):**
+  - **Baseline Snapshot Engine (`includes/class-seob-backup-manager.php`):**
+    - Refactored with `capture_snapshot()`, `apply_snapshot()`, `ORIGINAL_META_KEY = '_seob_cu_original_snapshot'`, and `'seq' => uniqid('', true)` for collision-free same-second ordering.
+    - Added `$preserve_original = false` on `create_snapshot()` so the pre-first-edit baseline is permanently preserved across multi-step edits, plus `$use_original = false` on `rollback()`, `has_original_snapshot()`, `maybe_clear_original_after_single_rollback()`, `original_snapshot_post_ids()`, `restore_all_originals()`, Divi/Elementor cache clear on rollback, and custom photo meta (`_image|photo|banner_img|hero_img`) capture.
+  - **Callers Updated to Preserve Original Baseline:**
+    - `SEOB_CU_Transformer::process_post()` and `find_and_replace()` now call `SEOB_Backup_Manager::create_snapshot( ..., true )`.
+    - `SEOB_CU_Designer::swap_colors()` and `apply_layout_attributes()` now call `SEOB_Backup_Manager::create_snapshot( $pid, true )`.
+    - `SEOB_CU_Jobs::rollback_job()` calls `SEOB_Backup_Manager::maybe_clear_original_after_single_rollback()`, and added `SEOB_CU_Jobs::mark_all_rolled_back()` (pauses running jobs and marks `done` items `rolled_back`).
+  - **Top 1-Click Master Restore UI & Uninstall Cleanup (`class-seob-content-updater.php`, `uninstall.php`):**
+    - Rendered Master Restore bar at the very top of `SEOB_Content_Updater::render_page()` above tabs switch (visible on every tab), hooked `admin_post_seob_cu_restore_all`, added `restore_all_to_original()`, `handle_restore_everything()`, `handle_rollback_single()`, and `'restored_all'` notice.
+    - Added `'_seob_cu_original_snapshot'` cleanup to `uninstall.php`.
+- **Checks Run (v2.5.0):**
+  - PHP 8.2.29 lint across all 51 `.php` files in `02-SOURCE-CODE/seo-boster`: 0 syntax errors.
+  - Integration harness `06-TEST-TOOLS/test-content-updater.php`: All 8 integration tests passed (Exit Code 0), including Test 8 (multi-step ACF rewrite + same-second Find & Replace + Divi color swap + Style Tweaks + 1-click Master Restore restoring 2 posts/templates back to baseline).
+  - Built `01-PLUGIN-INSTALL/seo-boster-v2.5.0.zip` (`265,635` bytes) and verified via `06-TEST-TOOLS/verify-zip.ps1`: 63 entries, `seo-boster/seo-boster.php` present, 0 backslash entries.

@@ -1,5 +1,5 @@
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$zip = [System.IO.Compression.ZipFile]::OpenRead('c:\Users\digit\OneDrive\Desktop\SEO-Boster-PROJECT\01-PLUGIN-INSTALL\seo-boster-v2.4.0.zip')
+$zip = [System.IO.Compression.ZipFile]::OpenRead('c:\Users\digit\OneDrive\Desktop\SEO-Boster-PROJECT\01-PLUGIN-INSTALL\seo-boster-v2.5.0.zip')
 Write-Host "Total entries: $($zip.Entries.Count)"
 Write-Host "Sample 10 entries:"
 $zip.Entries | Select-Object -First 10 | ForEach-Object { Write-Host " - $($_.FullName)" }

@@ -37,8 +37,8 @@ class SEOB_CU_Transformer {
 		$before_eval  = class_exists( 'SEOB_RankMath_Bridge' ) ? SEOB_RankMath_Bridge::evaluate_score( $post_id ) : array( 'score' => 0 );
 		$before_score = isset( $before_eval['score'] ) ? (int) $before_eval['score'] : 0;
 
-		// Always create a safety rollback snapshot first!
-		SEOB_Backup_Manager::create_snapshot( $post_id );
+		// Always create a safety rollback snapshot (preserving first-ever pristine original) first!
+		SEOB_Backup_Manager::create_snapshot( $post_id, true );
 
 		$location = SEOB_CU_Analyzer::infer_location( $post_id );
 		$city     = $location ? trim( strtok( $location, ',' ) ) : '';
@@ -1294,7 +1294,7 @@ class SEOB_CU_Transformer {
 
 			if ( $total_hits > 0 ) {
 				if ( ! $dry_run ) {
-					SEOB_Backup_Manager::create_snapshot( $pid );
+					SEOB_Backup_Manager::create_snapshot( $pid, true );
 
 					if ( $new_title !== $post->post_title || $new_content !== $post->post_content ) {
 						wp_update_post(

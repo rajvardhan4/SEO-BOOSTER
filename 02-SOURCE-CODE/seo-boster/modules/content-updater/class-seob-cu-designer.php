@@ -482,7 +482,7 @@ class SEOB_CU_Designer {
 				continue;
 			}
 
-			SEOB_Backup_Manager::create_snapshot( $pid );
+			SEOB_Backup_Manager::create_snapshot( $pid, true );
 
 			if ( $new_content !== $post->post_content ) {
 				wp_update_post(
@@ -543,7 +543,7 @@ class SEOB_CU_Designer {
 				continue;
 			}
 
-			SEOB_Backup_Manager::create_snapshot( $pid );
+			SEOB_Backup_Manager::create_snapshot( $pid, true );
 
 			if ( '' !== $wp_template ) {
 				if ( 'default' === $wp_template ) {

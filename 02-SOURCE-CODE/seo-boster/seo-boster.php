@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       SEO Boster
  * Description:       Modular SEO toolkit. Keyword Adder puts each keyword on the right page and reports the exact line. Area Pages builds every Service x Location page with AI content, images, SEO meta and your design.
- * Version:           2.4.0
+ * Version:           2.5.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Rajvardhan Singh Rathore
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SEOB_VERSION', '2.4.0' );
+define( 'SEOB_VERSION', '2.5.0' );
 define( 'SEOB_FILE', __FILE__ );
 define( 'SEOB_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SEOB_URL', plugin_dir_url( __FILE__ ) );

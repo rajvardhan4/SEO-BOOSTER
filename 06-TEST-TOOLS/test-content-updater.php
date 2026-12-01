@@ -1,13 +1,13 @@
 <?php
 /**
- * Self-contained unit & integration test harness for Content & Image Updater (v2.4.0).
+ * Self-contained unit & integration test harness for Content & Image Updater (v2.5.0).
  * Runs under PHP 8.2 CLI using lightweight in-memory WordPress stubs.
  */
 
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'SEOB_DIR', dirname( __DIR__ ) . '/02-SOURCE-CODE/seo-boster/' );
 define( 'SEOB_URL', 'https://example.com/wp-content/plugins/seo-boster/' );
-define( 'SEOB_VERSION', '2.4.0' );
+define( 'SEOB_VERSION', '2.5.0' );
 define( 'DAY_IN_SECONDS', 86400 );
 define( 'HOUR_IN_SECONDS', 3600 );
 
@@ -244,6 +244,8 @@ require_once SEOB_DIR . 'modules/area-pages/class-seob-ap-writer.php';
 require_once SEOB_DIR . 'modules/content-updater/class-seob-cu-analyzer.php';
 require_once SEOB_DIR . 'modules/content-updater/class-seob-cu-transformer.php';
 require_once SEOB_DIR . 'modules/content-updater/class-seob-cu-designer.php';
+require_once SEOB_DIR . 'modules/content-updater/class-seob-cu-jobs.php';
+require_once SEOB_DIR . 'modules/content-updater/class-seob-content-updater.php';
 
 // Configure mock AI key & mock media attachments.
 SEOB_AP_AI::save( 'openai', 'gpt-4.1-mini', 'sk-test-1234567890' );
@@ -506,4 +508,49 @@ assert( 'et_full_width_page' === get_post_meta( 201, '_et_pb_page_layout', true 
 assert( true === SEOB_Backup_Manager::rollback( 201 ) );
 assert( 'et_right_sidebar' === get_post_meta( 201, '_et_pb_page_layout', true ), 'Rollback must restore Divi page layout!' );
 
-echo "\nALL 7 INTEGRATION TESTS PASSED SUCCESSFULLY!\n";
+echo "\n=== Test 8: Multi-Step Edits + 1-Click Top Master Restore Everything Back to Original ===\n";
+// Reset prior original snapshot markers cleanly first to start a fresh multi-step session on Post 102 & 201.
+SEOB_Content_Updater::restore_all_to_original();
+assert( 0 === count( SEOB_Backup_Manager::original_snapshot_post_ids() ) );
+
+// Re-seed Divi color marker on Post 201 after restoring pre-test baseline.
+$GLOBALS['_posts'][201]->post_content .= '[et_pb_section background_color="#1b6d87"][/et_pb_section]';
+
+$orig_102_desc  = get_post_meta( 102, 'section_2_description', true );
+$orig_102_img   = (int) get_post_meta( 102, 'section_2_left_image', true );
+$orig_102_thumb = (int) get_post_thumbnail_id( 102 );
+$orig_201_body  = get_post( 201 )->post_content;
+
+// Step 1: Content Rewrite + Image Swap on Post 102.
+$step1 = SEOB_CU_Transformer::process_post( 102, array(
+	'content_mode'   => 'unique_full',
+	'image_mode'     => 'custom_pool',
+	'image_pool_ids' => array( 506, 507, 508, 509 ),
+	'image_copies'   => 0,
+	'optimize_meta'  => 1,
+), 0, 1, $used );
+assert( ! is_wp_error( $step1 ) );
+
+// Step 2: Run Find & Replace on Post 102 (modifies it a SECOND time in the same second!).
+$step2 = SEOB_CU_Transformer::find_and_replace( array( 102 ), 'Completely fresh unique copy', 'Second pass modified text', array( 'acf' ), false, false );
+assert( ! empty( $step2 ) );
+assert( false !== strpos( get_post_meta( 102, 'section_2_description', true ), 'Second pass modified text' ) );
+
+// Step 3: Swap colors on Post 201 + Enable Style Tweaks.
+SEOB_CU_Designer::swap_colors( array( 201 ), array( '#1b6d87' => '#990000' ) );
+SEOB_CU_Designer::save_tweaks( array( 'on' => 1, 'btn_bg' => '#990000', 'post_types' => array( 'areas-we-serve' ) ) );
+assert( 2 === count( SEOB_Backup_Manager::original_snapshot_post_ids() ) );
+assert( 1 === (int) SEOB_CU_Designer::tweaks()['on'] );
+
+// Click Top Master Restore Button!
+$restored_count = SEOB_Content_Updater::restore_all_to_original();
+echo "Master Restore reverted posts/templates: $restored_count\n";
+assert( 2 === $restored_count );
+assert( $orig_102_desc === get_post_meta( 102, 'section_2_description', true ), 'Post 102 text must revert past Step 2 & Step 1 back to TRUE original!' );
+assert( $orig_102_img === (int) get_post_meta( 102, 'section_2_left_image', true ), 'Post 102 ACF image must revert to original!' );
+assert( $orig_102_thumb === (int) get_post_thumbnail_id( 102 ), 'Post 102 featured thumbnail must revert to original!' );
+assert( $orig_201_body === get_post( 201 )->post_content, 'Post 201 Divi body/colors must revert to original!' );
+assert( 0 === (int) SEOB_CU_Designer::tweaks()['on'], 'Style tweaks must be cleared!' );
+assert( 0 === count( SEOB_Backup_Manager::original_snapshot_post_ids() ), 'All original markers should be cleared after full restore!' );
+
+echo "\nALL 8 INTEGRATION TESTS PASSED SUCCESSFULLY!\n";

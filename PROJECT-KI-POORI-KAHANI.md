@@ -52,6 +52,7 @@ Versions ke saath kya bana:
 | 2.2.0 | Built-in SEMrush Live v4 API engine + default agency PAT token + zero-downtime Google Suggest fallback |
 | 2.3.0 | Naya alag module: **Content & Image Updater** (purane client sites par jahan Area Pages / pages pehle se bane hon, wahan 1 click mein sab par alag-alag unique content, unique photos aur Bulk Find & Replace, safety snapshot rollback ke saath) |
 | 2.4.0 | **Existing Design Protection & Design/Style Controls:** Plugin install hote hi apni design (`builtin`) ya menu thopna band kiya (site ki apni design hi chalegi), aur `Content & Image Updater` mein naya **Design & Style (Keep Existing)** tab diya jahan se aap colors, typography, buttons, page template/Divi layout ya custom CSS aasani se change kar sakte hain |
+| 2.5.0 | **1-Click Top Master Restore Everything Back to Original:** `Content & Image Updater` ke bilkul upar (har tab par visible) ek 1-click Master Restore button diya jo multi-step content edits, images, SEO meta, brand colors, page templates/Divi layouts aur optional CSS tweaks sabko ek hi click mein bilkul pehle jaisa (original baseline par) wapas kar deta hai |
 
 ## 4. Sites jahan test hua
 

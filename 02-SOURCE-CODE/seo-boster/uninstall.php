@@ -14,7 +14,7 @@ $seob_table = $wpdb->prefix . 'seob_placements';
 $wpdb->query( "DROP TABLE IF EXISTS {$seob_table}" );
 
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE meta_key IN (%s, %s, %s, %s, %s)", '_seob_block', '_seob_position', '_seob_cu_updated', '_seob_backup_snapshot', '_seob_last_rollback' ) );
+$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE meta_key IN (%s, %s, %s, %s, %s, %s)", '_seob_block', '_seob_position', '_seob_cu_updated', '_seob_backup_snapshot', '_seob_cu_original_snapshot', '_seob_last_rollback' ) );
 
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", 'seob\_%', '\_transient\_%seob\_ka\_%' ) );

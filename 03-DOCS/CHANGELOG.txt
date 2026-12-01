@@ -4,7 +4,7 @@ Tags: seo, keywords, on-page seo, yoast, rank math, semrush, keyword research, s
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 2.4.0
+Stable tag: 2.5.0
 License: GPLv2 or later
 
 Comprehensive Agency-Grade SEO Automation Suite. Built-in SEMrush Live API Engine & Autonomous Keyword Research / Search Volume Intelligence, Rich JSON-LD Schema Markup Engine, Deterministic Rank Math 85+ Scorer, Divi Image Alt Fixer, and 1-Click Rollback Safeguards.
@@ -45,6 +45,12 @@ run can be undone in one click from the report.
 * Delete the plugin and uninstall.php removes its table, options and page data.
 
 == Changelog ==
+
+= 2.5.0 =
+* Top-Level 1-Click Master Undo ("Restore Everything Back to Original"):
+  - Prominent Top Master Restore bar visible across every tab in `Content & Image Updater`.
+  - Saves both per-step snapshots (`_seob_backup_snapshot`) and a first-ever pristine original snapshot (`_seob_cu_original_snapshot`) so multi-step edits can still be reverted 100% back to the original state.
+  - 1-Click Master Restore reverts all modified pages, Theme Builder layouts, content, images, colors, templates, SEO meta, and style tweaks back to before any update.
 
 = 2.4.0 =
 * Existing Site Design Protection (Zero Forced Design Override on Install):

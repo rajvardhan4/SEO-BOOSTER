@@ -1,9 +1,9 @@
 # AI Handover: SEO Boster (with SEO Pilot Integration, Rich Schema & SEMrush Live Engine)
 
-**Project Name:** SEO Boster (with Existing Design Protection, Standalone Content & Image Updater, SEO Pilot Architecture, Rich Schema Engine, Autonomous Keyword Engine & SEMrush Live API)  
+**Project Name:** SEO Boster (with 1-Click Master Restore Safeguard, Existing Design Protection, Standalone Content & Image Updater, SEO Pilot Architecture, Rich Schema Engine, Autonomous Keyword Engine & SEMrush Live API)  
 **Author / Plugin Name:** Rajvardhan Singh Rathore / SEO Boster  
-**Last Updated:** 2026-12-01 17:58:00 IST (Asia/Kolkata)  
-**Current Plugin Version:** **2.4.0** (`01-PLUGIN-INSTALL/seo-boster-v2.4.0.zip`)  
+**Last Updated:** 2026-12-01 18:27:00 IST (Asia/Kolkata)  
+**Current Plugin Version:** **2.5.0** (`01-PLUGIN-INSTALL/seo-boster-v2.5.0.zip`)  
 **Target Environment:** WordPress 6.0+ (PHP 7.4+), Divi 4+, Elementor Pro, ACF Pro, Rank Math SEO / Yoast SEO  
 
 ---
@@ -42,6 +42,7 @@
 | R015 | Built-in SEMrush Live API Engine & Default PAT Token: Embed agency SEMrush PAT token (`semrtkn-pat-...`) as default in `includes/agency-config.php`, live v4 API integration with 7-day metric cache, 1-click connection tester, and automatic zero-downtime fallback to live Google Suggest engine. | User Request (2026-11-20) | Completed (v2.2.0) |
 | R016 | Standalone Existing Pages Content & Image Updater (`modules/content-updater/`): Separate module for existing client sites where Area Pages or normal pages already exist. Scans ACF, Divi, Elementor, and WP Block pages; flags duplicate content % & shared photos; rewrites content uniquely per page with anti-duplicate memory & creative local angles (preserving design/slugs); swaps unique photos per page (Magnific, Media Library rotation, Pexels, Custom Multi-Photo Pool); includes Zero-AI Bulk Find & Replace with Dry-Run preview and pre-update Snapshot + Batch Rollback. | User Request (2026-12-01) | Completed (v2.3.0) |
 | R017 | Existing Site Design Protection & Design/Style Controls: Never override site's existing design (`builtin` template) or live navigation menu automatically on plugin install (`SEOB_AP_Design` defaults to `'existing'`, `SEOB_AP_Nav` defaults `'auto' => 0`). Inside `Content & Image Updater`, add `3. Design & Style (Keep Existing)` tab (`SEOB_CU_Designer`) with Active Design Guard, 1-click Disable Plugin Override, per-row `Edit Design` links, Optional Non-Destructive Visual & CSS Tweaks (off by default), Bulk Divi/Elementor Brand Color Swapper, and Bulk WP Page Template / Divi Layout Updater with snapshot rollback. | User Request (2026-12-01) | Completed (v2.4.0) |
+| R018 | 1-Click Top Master Restore Everything Back to Original Safeguard: Prominent button at the top of `Content & Image Updater` (visible on every tab) that restores all changed content, images, SEO meta, brand colors, page templates/Divi layouts, and optional Style Tweaks back to their exact pre-change original state across single or multi-step edits, clears caches, and updates queue job states. | User Request (2026-12-01) | Completed (v2.5.0) |
 
 ---
 
@@ -63,13 +64,18 @@
   - Supports 4 storage layers automatically: ACF fields, Divi Builder shortcodes (preserving `_builder_version`, styles, and `@ET-DC@` dynamic bindings), Elementor `_elementor_data` JSON widgets, and Gutenberg/Classic HTML.
   - Extended `SEOB_Backup_Manager` to also snapshot `_thumbnail_id`, `_elementor_data`, `_wp_page_template`, `_et_pb_page_layout`, `_et_pb_show_title`, and raw ACF postmeta values so Elementor, featured images, and page layouts restore cleanly on rollback.
 
+- **D006 (1-Click Top Master Restore Safeguard - v2.5.0):**
+  - `SEOB_Backup_Manager` refactored with `capture_snapshot()` / `apply_snapshot()`, permanent pre-first-edit baseline postmeta (`ORIGINAL_META_KEY = '_seob_cu_original_snapshot'`), `'seq' => uniqid('', true)` collision-free ordering for same-second edits, and custom photo meta (`_image|photo|banner_img|hero_img`) capture + Divi/Elementor cache clearing on rollback.
+  - `SEOB_CU_Transformer::process_post()` / `find_and_replace()` and `SEOB_CU_Designer::swap_colors()` / `apply_layout_attributes()` pass `$preserve_original = true` to `create_snapshot()`.
+  - `SEOB_Content_Updater::render_page()` renders the Top 1-Click Master Restore bar above the tabs switch (`admin_post_seob_cu_restore_all` -> `handle_restore_everything()` -> `restore_all_to_original()`), reverting all original snapshots (`restore_all_originals()`), resetting Style Tweaks and `SEOB_AP_Design` overrides, and marking done/active jobs via `SEOB_CU_Jobs::mark_all_rolled_back()`. `uninstall.php` removes `_seob_cu_original_snapshot`.
+
 ---
 
 ## 4. Current State & Site Inventory
 
-- **Git Repository:** `https://github.com/rajvardhan4/SEO-BOOSTER.git` (Branch `main` - Up to date).
-- **Plugin Source:** `02-SOURCE-CODE/seo-boster/` (v2.4.0 - all 51 PHP files passed PHP 8.2.29 linting with 0 errors; all 7 integration tests in `06-TEST-TOOLS/test-content-updater.php` passed).
-- **Installable Zip:** `01-PLUGIN-INSTALL/seo-boster-v2.4.0.zip` (263,107 bytes, 63 entries, strict POSIX forward-slash paths, 0 backslashes, verified).
+- **Git Repository:** `https://github.com/rajvardhan4/SEO-BOOSTER.git` (Branch `main` - Ready for v2.5.0 commit & push).
+- **Plugin Source:** `02-SOURCE-CODE/seo-boster/` (v2.5.0 - all 51 PHP files passed PHP 8.2.29 linting with 0 errors; all 8 integration tests in `06-TEST-TOOLS/test-content-updater.php` passed).
+- **Installable Zip:** `01-PLUGIN-INSTALL/seo-boster-v2.5.0.zip` (265,635 bytes, 63 entries, strict POSIX forward-slash paths, 0 backslashes, verified).
 - **Credentials:**
   - Magnific Agency Key: configured in `includes/agency-config.php`
   - SEMrush Agency PAT Token: configured in `includes/agency-config.php`
@@ -83,8 +89,9 @@
 
 ## 5. Next Actions
 
-1. Upload `01-PLUGIN-INSTALL/seo-boster-v2.4.0.zip` to any client WordPress site (Plugins > Add New > Upload Plugin > Replace current with uploaded).
+1. Upload `01-PLUGIN-INSTALL/seo-boster-v2.5.0.zip` to any client WordPress site (Plugins > Add New > Upload Plugin > Replace current with uploaded).
 2. On existing client sites where Area Pages / site pages already exist, open **SEO Boster > Content & Image Updater**:
    - Confirm the **Active Design Guard Banner** shows `Existing Site Design Preserved` (no forced plugin design on install).
    - Select pages (or click Quick Select: `Duplicate Text (>=35%)` / `Shared / No Photos`) and run unique content rewrite and/or unique photo swaps.
    - To tweak colors, font sizes, buttons, spacing, page templates, Divi layouts, or custom CSS on top of the existing design, open **3. Design & Style (Keep Existing)** tab.
+   - If any unwanted change happens at any point (even after multiple edits), click the **Top 1-Click Master Restore** button right above the tabs to revert all content, images, colors, templates, and optional tweaks back to original.
