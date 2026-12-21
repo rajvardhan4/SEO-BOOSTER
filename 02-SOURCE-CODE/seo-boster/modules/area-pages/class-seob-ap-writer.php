@@ -224,7 +224,8 @@ CONTENT RULES
 - No filler, no robotic phrasing, no keyword stuffing. Do not use em dashes or en dashes.
 - Plain text only. No HTML, no markdown, no emojis.
 - Use the given keywords (primary and secondary) naturally across seo_title, meta_desc, headings and descriptions. Never use another service's keywords.
-- If no keywords are given, create one high-intent primary keyword from the service name with a strong adjective (do not use "reliable" or "expert") and return it in primary_keyword.
+- If no keywords are given, create one high-intent primary keyword from the service name with a strong adjective (do not use "reliable" or "expert") and return it in primary_keyword. It must be 2 to 4 words and must NOT contain the city or location.
+- Yoast and Rank Math focus keyphrase: the FIRST sentence of section_2_description must contain the exact primary keyword, word for word. Use the exact primary keyword word for word at least 3 more times across the other descriptions, naturally.
 
 FIELD RULES
 - seo_title: "{keyword} in {city} | {business}", 40-60 characters, must contain the keyword.
@@ -363,7 +364,7 @@ PROMPT;
 		$loc     = $item['location'];
 		$city    = self::city( $loc );
 		$kw      = self::keywords_for( $service, (int) $item['location_index'] );
-		$primary = '' !== $kw['primary'] ? $kw['primary'] : ( '' !== $ai['primary_keyword'] ? $ai['primary_keyword'] : $name );
+		$primary = '' !== $kw['primary'] ? $kw['primary'] : ( '' !== $ai['primary_keyword'] ? self::short_keyword( $ai['primary_keyword'], $city ) : $name );
 
 		$phones = array_values( array_filter( (array) $job['phones'] ) );
 		$phone  = $phones ? $phones[ (int) $item['row_index'] % count( $phones ) ] : '';
@@ -390,6 +391,14 @@ PROMPT;
 				$text = '<p>' . esc_html( $text ) . '</p>';
 			}
 			$v[ $key ] = $text;
+		}
+
+		// Yoast "Keyphrase in introduction": the first paragraph must contain the focus keyphrase.
+		if ( '' !== $primary && false === stripos( wp_strip_all_tags( (string) $v['section_2_description'] ), $primary ) ) {
+			$lead = sprintf( 'Looking for %s? ', SEOB_RankMath_Bridge::in_city( strtolower( $primary ), $loc ) );
+			$v['section_2_description'] = preg_match( '/^<p>/i', $v['section_2_description'] )
+				? preg_replace( '/^<p>/i', '<p>' . esc_html( $lead ), $v['section_2_description'], 1 )
+				: $lead . $v['section_2_description'];
 		}
 
 		// Alt tags must name service and city; fall back to a safe sentence.
@@ -433,7 +442,8 @@ PROMPT;
 		}
 		$meta = $ai['meta_desc'];
 		$mlen = function_exists( 'mb_strlen' ) ? mb_strlen( $meta ) : strlen( $meta );
-		if ( '' === $meta || $mlen < 140 || $mlen > 165 ) {
+		// Yoast and Rank Math both want the focus keyphrase in the meta description.
+		if ( '' === $meta || $mlen < 140 || $mlen > 165 || ( '' !== $primary && false === stripos( $meta, $primary ) ) ) {
 			$meta = SEOB_RankMath_Bridge::build_calibrated_desc( $primary, $name, $loc, $phone );
 		}
 
@@ -441,6 +451,26 @@ PROMPT;
 		$v['meta_desc']       = $meta;
 		$v['primary_keyword'] = $primary;
 		return $v;
+	}
+
+	/**
+	 * AI keyword without the city, and 4 words at most (Yoast keyphrase length).
+	 *
+	 * @param string $kw   Keyword from the AI.
+	 * @param string $city City name.
+	 * @return string
+	 */
+	public static function short_keyword( $kw, $city ) {
+		$kw = trim( (string) $kw );
+		if ( '' !== $city ) {
+			$cut = trim( preg_replace( '/\s*(?:\bin\b|\bnear\b|,)?\s*' . preg_quote( $city, '/' ) . '.*$/i', '', $kw ) );
+			$kw  = '' !== $cut ? $cut : trim( preg_replace( '/\s+/', ' ', str_ireplace( $city, '', $kw ) ) );
+		}
+		$words = preg_split( '/\s+/', $kw, -1, PREG_SPLIT_NO_EMPTY );
+		if ( count( $words ) > 4 ) {
+			$words = array_slice( $words, -4 );
+		}
+		return implode( ' ', $words );
 	}
 
 	/**

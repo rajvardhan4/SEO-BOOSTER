@@ -4,7 +4,7 @@ Tags: seo, keywords, on-page seo, yoast, rank math, semrush, keyword research, s
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 2.5.2
+Stable tag: 2.5.3
 License: GPLv2 or later
 
 Comprehensive Agency-Grade SEO Automation Suite. Built-in Autonomous Keyword Research & Search Volume Engine (SEMrush Alternative), Rich JSON-LD Schema Markup Engine, Deterministic Rank Math 85+ Scorer, Divi Image Alt Fixer, and 1-Click Rollback Safeguards.
@@ -107,6 +107,11 @@ Drag locations and services to set the order for both.
 Everything is stored in each site's own database. Nothing is shared between sites.
 
 == Changelog ==
+= 2.5.3 =
+* Yoast SEO and Rank Math now read Areas We Serve pages in the editor. The page text lives in ACF fields, which those plugins never read, so they showed "Text length: 0 words", "No internal links", no keyphrase in introduction and density 0. The plugin now hands them the page's real headings, text, images (with alt text) and Contact links, updated live while you edit. Tested on a live Yoast site: 0 words became about 1,100 words, internal links and images pass.
+* New pages: the AI focus keyphrase is short (2 to 4 words, no city, Yoast "Keyphrase length"), opens the first paragraph and is used a few times in the text. The meta description always contains it and stays under 156 characters.
+* Pages made before 2.5.3 are fixed once automatically (no AI credits): shorter focus keyphrase, keyphrase added to the opening line and the meta description.
+
 = 2.5.2 =
 * Elementor Pro headers built with the Mega Menu widget: "Areas We Serve" now goes straight into that widget (before "Contact"), as a dropdown with one column per location and its services, styled like the site's own dropdown (same heading and link styles). It updates itself with the menu and "Remove from menu" takes it out. Sites updating from older versions get it once automatically. Before, the plugin only changed Appearance > Menus, which such headers never show.
 

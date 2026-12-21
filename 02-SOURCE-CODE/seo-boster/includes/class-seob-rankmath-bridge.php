@@ -350,21 +350,21 @@ class SEOB_RankMath_Bridge {
 		}
 
 		$len = mb_strlen( $desc );
-		if ( $len >= 150 && $len <= 158 ) {
+		if ( $len >= 150 && $len <= 155 ) {
 			return $desc;
 		}
 
-		if ( $len > 158 ) {
-			$cut = mb_substr( $desc, 0, 155 );
+		if ( $len > 155 ) {
+			$cut = mb_substr( $desc, 0, 152 );
 			return rtrim( mb_substr( $cut, 0, mb_strrpos( $cut, ' ' ) ), ' ,.!:' ) . '...';
 		}
 
 		// Pad naturally to reach 150 chars if needed
 		if ( $len < 150 ) {
 			$pad  = ' Fast, reliable service.';
-			$desc = rtrim( $desc, '.' ) . '.' . $pad;
-			if ( mb_strlen( $desc ) > 158 ) {
-				$cut = mb_substr( $desc, 0, 155 );
+			$desc = rtrim( $desc, '.!' ) . '.' . $pad;
+			if ( mb_strlen( $desc ) > 155 ) {
+				$cut = mb_substr( $desc, 0, 152 );
 				return rtrim( mb_substr( $cut, 0, mb_strrpos( $cut, ' ' ) ), ' ,.!:' ) . '...';
 			}
 		}

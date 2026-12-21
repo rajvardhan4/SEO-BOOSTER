@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       SEO Boster
  * Description:       Modular SEO toolkit. Keyword Adder puts each keyword on the right page and reports the exact line. Area Pages builds every Service x Location page with AI content, images, SEO meta and your design.
- * Version:           2.5.2
+ * Version:           2.5.3
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Rajvardhan Singh Rathore
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SEOB_VERSION', '2.5.2' );
+define( 'SEOB_VERSION', '2.5.3' );
 define( 'SEOB_FILE', __FILE__ );
 define( 'SEOB_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SEOB_URL', plugin_dir_url( __FILE__ ) );
@@ -47,6 +47,7 @@ require_once SEOB_DIR . 'modules/area-pages/class-seob-ap-layout.php';
 require_once SEOB_DIR . 'modules/area-pages/class-seob-ap-setup.php';
 require_once SEOB_DIR . 'modules/area-pages/class-seob-ap-images.php';
 require_once SEOB_DIR . 'modules/area-pages/class-seob-ap-nav.php';
+require_once SEOB_DIR . 'modules/area-pages/class-seob-ap-editor-seo.php';
 require_once SEOB_DIR . 'modules/area-pages/class-seob-ap-style.php';
 require_once SEOB_DIR . 'modules/area-pages/class-seob-ap-bake.php';
 require_once SEOB_DIR . 'modules/area-pages/class-seob-area-pages.php';

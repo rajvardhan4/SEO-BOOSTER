@@ -43,6 +43,7 @@ class SEOB_Area_Pages extends SEOB_Module {
 		( new SEOB_AP_Schema() )->hooks();
 		( new SEOB_AP_Design() )->hooks();
 		( new SEOB_AP_Nav() )->hooks();
+		( new SEOB_AP_Editor_SEO() )->hooks();
 		( new SEOB_AP_Style() )->hooks();
 		add_action( SEOB_AP_Jobs::CRON_HOOK, array( 'SEOB_AP_Jobs', 'cron' ) );
 
