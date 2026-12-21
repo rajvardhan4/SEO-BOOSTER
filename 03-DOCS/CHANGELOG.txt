@@ -4,7 +4,7 @@ Tags: seo, keywords, on-page seo, yoast, rank math, semrush, keyword research, s
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 2.5.4
+Stable tag: 2.5.5
 License: GPLv2 or later
 
 Comprehensive Agency-Grade SEO Automation Suite. Built-in Autonomous Keyword Research & Search Volume Engine (SEMrush Alternative), Rich JSON-LD Schema Markup Engine, Deterministic Rank Math 85+ Scorer, Divi Image Alt Fixer, and 1-Click Rollback Safeguards.
@@ -107,6 +107,10 @@ Drag locations and services to set the order for both.
 Everything is stored in each site's own database. Nothing is shared between sites.
 
 == Changelog ==
+= 2.5.5 =
+* New Elementor design ("elementor ACF Layout.json"): Call Now and Contact Us buttons are linked to each page's own phone and contact fields in the layout itself, FAQ titles and answers come from the page. The closing section uses the page's own Section 7 heading, text and background photo (the file still had the old AC client's text and photo there). The About Us link points to the site the plugin is installed on.
+* Sites that already have the Elementor design: Area Pages > Design > Set up this site with "Install a fresh copy of the design" to switch to the new one.
+
 = 2.5.4 =
 * Fixed (2.5.3): on Areas We Serve edit screens the Yoast box showed an empty SEO title and meta description. The plugin's editor script loaded Yoast's classic editor script a second time, which reset the Yoast box. Saved titles and descriptions were never lost. Do not save Area pages in the editor while 2.5.3 is installed.
 * The one-time fix for older pages now changes only the focus keyphrase and the opening line. SEO title, meta description and slug are never touched, and the old values are kept as a backup.
