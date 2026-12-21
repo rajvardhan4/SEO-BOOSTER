@@ -4,7 +4,7 @@ Tags: seo, keywords, on-page seo, yoast, rank math, semrush, keyword research, s
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 2.5.1
+Stable tag: 2.5.2
 License: GPLv2 or later
 
 Comprehensive Agency-Grade SEO Automation Suite. Built-in Autonomous Keyword Research & Search Volume Engine (SEMrush Alternative), Rich JSON-LD Schema Markup Engine, Deterministic Rank Math 85+ Scorer, Divi Image Alt Fixer, and 1-Click Rollback Safeguards.
@@ -107,6 +107,9 @@ Drag locations and services to set the order for both.
 Everything is stored in each site's own database. Nothing is shared between sites.
 
 == Changelog ==
+= 2.5.2 =
+* Elementor Pro headers built with the Mega Menu widget: "Areas We Serve" now goes straight into that widget (before "Contact"), as a dropdown with one column per location and its services, styled like the site's own dropdown (same heading and link styles). It updates itself with the menu and "Remove from menu" takes it out. Sites updating from older versions get it once automatically. Before, the plugin only changed Appearance > Menus, which such headers never show.
+
 = 2.5.1 =
 * Fixed: Areas We Serve pages showed only the header and footer when the Design was "Keep site's existing design" and no Theme Builder template showed them (their content is all in ACF fields). Starting a job now installs the right design first (Divi or Elementor Pro template, else the built-in layout), and pages without any template show the built-in layout instead of an empty page. The Design tab warns when this is the case.
 * Elementor layout: the last call-to-action section now uses the page's own Section 7 heading, text, background photo and call button (it showed the old client's AC text, photo and phone).

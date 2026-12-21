@@ -25,6 +25,7 @@ class SEOB_AP_Nav {
 				'menu_id'   => 0,
 				'synced'    => 0,
 				'menu_in'   => 0,
+				'el_mega'   => 0, // Elementor Pro header Mega Menus that carry the block.
 				'error'     => '',
 				'label'     => 'Areas We Serve',
 				'group'     => 'location',
@@ -48,6 +49,7 @@ class SEOB_AP_Nav {
 		add_action( 'transition_post_status', array( __CLASS__, 'on_status' ), 10, 3 );
 		add_action( 'seob_ap_menu_sync', array( __CLASS__, 'sync' ) );
 		add_action( 'admin_init', array( __CLASS__, 'first_sync' ) );
+		add_action( 'admin_init', array( __CLASS__, 'mega_once' ) );
 		add_action( 'admin_post_seob_ap_nav', array( __CLASS__, 'handle' ) );
 		add_filter( 'nav_menu_css_class', array( __CLASS__, 'item_classes' ), 99, 2 );
 	}
@@ -191,11 +193,18 @@ class SEOB_AP_Nav {
 	 */
 	public static function build_menu() {
 		$s    = self::settings();
+		$tree = self::tree( $s );
+		// Elementor Pro headers with a Mega Menu widget keep their items inside the widget,
+		// not in Appearance > Menus: the block goes straight into that widget.
+		$mega = self::sync_mega( $tree, $s );
+		self::save( array( 'el_mega' => $mega, 'synced' => time() ) );
 		$menu = wp_get_nav_menu_object( self::menu_id() );
 		if ( ! $menu ) {
+			if ( $mega ) {
+				return $mega;
+			}
 			return new WP_Error( 'seob_menu', __( 'This site has no menu in the header yet. Create one in Appearance > Menus and set it as the main menu.', 'seo-boster' ) );
 		}
-		$tree = self::tree( $s );
 
 		// Where the block goes.
 		$all      = wp_get_nav_menu_items( $menu->term_id, array( 'post_status' => 'any' ) );
@@ -324,7 +333,11 @@ class SEOB_AP_Nav {
 	/**
 	 * Remove only the items SEO Boster added.
 	 */
-	public static function remove_menu() {
+	public static function remove_menu( $with_mega = false ) {
+		if ( $with_mega ) {
+			self::sync_mega( array(), self::settings() );
+			self::save( array( 'el_mega' => 0 ) );
+		}
 		$s   = self::settings();
 		$ids = array_map( 'absint', (array) $s['items'] );
 		$more = get_posts( array( 'post_type' => 'nav_menu_item', 'post_status' => 'any', 'meta_key' => '_seob_ap_menu', 'fields' => 'ids', 'posts_per_page' => -1 ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
@@ -377,6 +390,221 @@ class SEOB_AP_Nav {
 		update_option( 'seob_ap_menu_first', 1, false );
 		$s = self::settings();
 		if ( $s['auto'] && ! $s['items'] && self::pages() ) {
+			self::sync();
+		}
+	}
+
+	/* ==================================================================
+	 * Elementor Pro Mega Menu (header built in Elementor Theme Builder)
+	 * ================================================================== */
+
+	const MEGA_ID = 'seobaws';
+
+	/** Published Elementor header templates. */
+	private static function elementor_headers() {
+		if ( ! defined( 'ELEMENTOR_PRO_VERSION' ) ) {
+			return array();
+		}
+		return get_posts(
+			array(
+				'post_type'      => 'elementor_library',
+				'post_status'    => 'publish',
+				'posts_per_page' => 20,
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+				'meta_key'       => '_elementor_template_type', // phpcs:ignore WordPress.DB.SlowDBQuery
+				'meta_value'     => 'header', // phpcs:ignore WordPress.DB.SlowDBQuery
+			)
+		);
+	}
+
+	/** First widget of a type inside elements (style source). */
+	private static function find_widget( array $els, $type ) {
+		foreach ( $els as $e ) {
+			if ( isset( $e['widgetType'] ) && $type === $e['widgetType'] ) {
+				return $e;
+			}
+			if ( ! empty( $e['elements'] ) ) {
+				$f = self::find_widget( $e['elements'], $type );
+				if ( $f ) {
+					return $f;
+				}
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * The dropdown for one Mega Menu: one column per group (location or service) with its pages,
+	 * styled like the site's own dropdowns when the menu has one.
+	 */
+	private static function mega_content( array $menu, array $tree, array $s, callable $uid ) {
+		$kids    = isset( $menu['elements'] ) ? (array) $menu['elements'] : array();
+		$style_h = self::find_widget( $kids, 'heading' );
+		$style_l = self::find_widget( $kids, 'icon-list' );
+		$hub     = self::hub_url();
+		$cols    = array();
+		$per_row = min( 5, max( 1, count( $tree ) ) );
+		$width   = max( 18, floor( 100 / $per_row ) - 2 );
+		foreach ( $tree as $group => $pages ) {
+			$h = $style_h ? $style_h['settings'] : array( 'header_size' => 'p', 'typography_typography' => 'custom', 'typography_font_weight' => '600' );
+			$h['title'] = $group;
+			unset( $h['link'], $h['__dynamic__'] );
+			if ( $hub && 'location' === $s['group'] ) {
+				$h['link'] = array( 'url' => $hub . '#' . sanitize_title( $group ), 'is_external' => '', 'nofollow' => '', 'custom_attributes' => '' );
+			}
+			$l    = $style_l ? $style_l['settings'] : array( 'space_between' => array( 'unit' => 'px', 'size' => 8, 'sizes' => array() ) );
+			$list = array();
+			foreach ( $pages as $p ) {
+				$list[] = array(
+					'text'          => $p['name'],
+					'selected_icon' => array( 'value' => '', 'library' => '' ),
+					'link'          => array( 'url' => $p['url'], 'is_external' => '', 'nofollow' => '', 'custom_attributes' => '' ),
+					'_id'           => $uid(),
+				);
+			}
+			$l['icon_list'] = $list;
+			unset( $l['__dynamic__'] );
+			$cols[] = array(
+				'id'       => $uid(),
+				'elType'   => 'container',
+				'isInner'  => true,
+				'settings' => array(
+					'content_width' => 'full',
+					'width'         => array( 'unit' => '%', 'size' => $width, 'sizes' => array() ),
+					'width_tablet'  => array( 'unit' => '%', 'size' => 46, 'sizes' => array() ),
+					'width_mobile'  => array( 'unit' => '%', 'size' => 100, 'sizes' => array() ),
+					'flex_gap'      => array( 'column' => '8', 'row' => '8', 'isLinked' => true, 'unit' => 'px', 'size' => 8 ),
+					'padding'       => array( 'unit' => 'px', 'top' => '0', 'right' => '0', 'bottom' => '0', 'left' => '0', 'isLinked' => true ),
+				),
+				'elements' => array(
+					array( 'id' => $uid(), 'elType' => 'widget', 'widgetType' => 'heading', 'isInner' => false, 'settings' => $h, 'elements' => array() ),
+					array( 'id' => $uid(), 'elType' => 'widget', 'widgetType' => 'icon-list', 'isInner' => false, 'settings' => $l, 'elements' => array() ),
+				),
+			);
+		}
+		// Row settings of the site's own dropdown (padding, background), but wrapping columns.
+		$row_set = array();
+		foreach ( $kids as $k ) {
+			if ( ! empty( $k['elements'][0]['elType'] ) && 'container' === $k['elements'][0]['elType'] ) {
+				$row_set = (array) $k['elements'][0]['settings'];
+				break;
+			}
+		}
+		unset( $row_set['flex_direction_tablet'], $row_set['flex_justify_content'], $row_set['html_tag'], $row_set['link'] );
+		$row_set = array_merge(
+			$row_set,
+			array(
+				'content_width'  => 'full',
+				'flex_direction' => 'row',
+				'flex_wrap'      => 'wrap',
+				'flex_gap'       => array( 'column' => '24', 'row' => '24', 'isLinked' => true, 'unit' => 'px', 'size' => 24 ),
+			)
+		);
+		return array(
+			'id'       => $uid(),
+			'elType'   => 'container',
+			'isInner'  => true,
+			'isLocked' => true,
+			'settings' => array( '_title' => $s['label'] ),
+			'elements' => array(
+				array(
+					'id'       => $uid(),
+					'elType'   => 'container',
+					'isInner'  => true,
+					'settings' => $row_set,
+					'elements' => $cols,
+				),
+			),
+		);
+	}
+
+	/**
+	 * Put the block into every Mega Menu of the site's Elementor headers (or take it out).
+	 *
+	 * @param array $tree Group => pages; empty removes the block.
+	 * @param array $s    Settings.
+	 * @return int Mega Menus that now carry the block.
+	 */
+	public static function sync_mega( array $tree, array $s ) {
+		$done = 0;
+		foreach ( self::elementor_headers() as $post_id ) {
+			$data = json_decode( (string) get_post_meta( $post_id, '_elementor_data', true ), true );
+			if ( ! is_array( $data ) ) {
+				continue;
+			}
+			$n       = 0;
+			$changed = false;
+			$uid     = static function () use ( $post_id, &$n ) {
+				return substr( md5( 'seob-mega-' . $post_id . '-' . ( ++$n ) ), 0, 7 );
+			};
+			$walk = static function ( array $els ) use ( &$walk, $tree, $s, $uid, &$done, &$changed ) {
+				foreach ( $els as $i => $e ) {
+					if ( isset( $e['widgetType'] ) && 'mega-menu' === $e['widgetType'] && isset( $e['settings']['menu_items'] ) && is_array( $e['settings']['menu_items'] ) ) {
+						$items = array_values( $e['settings']['menu_items'] );
+						$kids  = isset( $e['elements'] ) ? array_values( (array) $e['elements'] ) : array();
+						// Take out the block added before (items and their content boxes share one index).
+						foreach ( $items as $k => $it ) {
+							if ( isset( $it['_id'] ) && self::MEGA_ID === $it['_id'] ) {
+								array_splice( $items, $k, 1 );
+								array_splice( $kids, $k, 1 );
+								$changed = true;
+								break;
+							}
+						}
+						if ( $tree ) {
+							$pos = count( $items );
+							foreach ( $items as $k => $it ) {
+								if ( preg_match( '/contact|get in touch|book|quote|estimate/i', isset( $it['item_title'] ) ? (string) $it['item_title'] : '' ) ) {
+									$pos = $k;
+									break;
+								}
+							}
+							$item = array(
+								'_id'                   => self::MEGA_ID,
+								'item_title'            => $s['label'],
+								'item_dropdown_content' => 'yes',
+							);
+							$hub = self::hub_url();
+							if ( $hub ) {
+								$item['item_link'] = array( 'url' => $hub, 'is_external' => '', 'nofollow' => '', 'custom_attributes' => '' );
+							}
+							array_splice( $items, $pos, 0, array( $item ) );
+							array_splice( $kids, $pos, 0, array( self::mega_content( $e, $tree, $s, $uid ) ) );
+							$changed = true;
+							++$done;
+						}
+						$els[ $i ]['settings']['menu_items'] = $items;
+						$els[ $i ]['elements']               = $kids;
+					} elseif ( ! empty( $e['elements'] ) && is_array( $e['elements'] ) ) {
+						$els[ $i ]['elements'] = $walk( $e['elements'] );
+					}
+				}
+				return $els;
+			};
+			$data = $walk( $data );
+			if ( $changed ) {
+				update_post_meta( $post_id, '_elementor_data', wp_slash( (string) wp_json_encode( $data ) ) );
+				delete_post_meta( $post_id, '_elementor_css' );
+				delete_post_meta( $post_id, '_elementor_element_cache' );
+				delete_post_meta( $post_id, '_elementor_page_assets' );
+			}
+		}
+		if ( $done && class_exists( '\Elementor\Plugin' ) && isset( \Elementor\Plugin::$instance->files_manager ) ) {
+			\Elementor\Plugin::$instance->files_manager->clear_cache();
+		}
+		return $done;
+	}
+
+	/**
+	 * Sites updated from 2.5.1 or older: put the block into the Elementor Mega Menu once, without a click.
+	 */
+	public static function mega_once() {
+		if ( get_option( 'seob_ap_mega_once' ) || wp_doing_ajax() || ! defined( 'ELEMENTOR_PRO_VERSION' ) ) {
+			return;
+		}
+		update_option( 'seob_ap_mega_once', 1, false );
+		if ( self::settings()['auto'] && self::pages() ) {
 			self::sync();
 		}
 	}
@@ -475,7 +703,7 @@ class SEOB_AP_Nav {
 			$msg = is_wp_error( $r ) ? 'nav_fail' : 'menu_ok';
 			$err = is_wp_error( $r ) ? $r->get_error_message() : '';
 		} elseif ( 'unmenu' === $do ) {
-			self::remove_menu();
+			self::remove_menu( true );
 			self::save( array( 'auto' => 0 ) ); // Removed on purpose: do not add it back by itself.
 			$msg = 'menu_removed';
 		} elseif ( 'hub' === $do ) {
@@ -563,6 +791,9 @@ class SEOB_AP_Nav {
 							<?php
 							/* translators: 1: label, 2: menu name, 3: time ago */
 							echo esc_html( sprintf( __( '"%1$s" is in the menu "%2$s" and updates itself. Last update: %3$s ago.', 'seo-boster' ), $s['label'], $in_m->name, human_time_diff( (int) $s['synced'] ) ) );
+							if ( (int) $s['el_mega'] ) {
+								echo ' ' . esc_html__( 'It is also in the Mega Menu of your Elementor header (the menu visitors see).', 'seo-boster' );
+							}
 							?>
 						</p>
 					<?php elseif ( $s['auto'] && '' !== (string) $s['error'] ) : ?>
