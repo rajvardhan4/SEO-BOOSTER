@@ -4,10 +4,10 @@ Tags: seo, keywords, on-page seo, yoast, rank math, semrush, keyword research, s
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 2.5.0
+Stable tag: 2.5.1
 License: GPLv2 or later
 
-Comprehensive Agency-Grade SEO Automation Suite. Built-in SEMrush Live API Engine & Autonomous Keyword Research / Search Volume Intelligence, Rich JSON-LD Schema Markup Engine, Deterministic Rank Math 85+ Scorer, Divi Image Alt Fixer, and 1-Click Rollback Safeguards.
+Comprehensive Agency-Grade SEO Automation Suite. Built-in Autonomous Keyword Research & Search Volume Engine (SEMrush Alternative), Rich JSON-LD Schema Markup Engine, Deterministic Rank Math 85+ Scorer, Divi Image Alt Fixer, and 1-Click Rollback Safeguards.
 
 == Description ==
 
@@ -26,16 +26,6 @@ Nothing in the page's own content is rewritten. The lines are added when the pag
 so it works with Divi, Elementor, Gutenberg and the classic editor, and any keyword or whole
 run can be undone in one click from the report.
 
-= Keyword Research & Volume Engine (SEMrush Alternative) =
-* Fully autonomous in-plugin Keyword Research engine directly inside WordPress.
-* Queries live Google Autocomplete across 5 intent seeds (buyer modifiers, questions, local variations).
-* Calculates realistic monthly Search Volume, Keyword Difficulty (KD% 0-100), Intent Badges, and estimated CPC.
-* 1-Click transfer to Area Pages generator and Keyword Adder.
-
-= Rich Schema Markup Engine =
-* Injects LocalBusiness, Organization, Service, FAQPage, BreadcrumbList and WebPage JSON-LD schemas.
-* Automatically extracts FAQs from ACF repeaters and Divi accordion modules.
-
 = Security =
 * Only users with manage_options (filter: seo_boster_capability) can use it.
 * Every action checks a nonce and the user's right to edit that page.
@@ -44,22 +34,188 @@ run can be undone in one click from the report.
 * CSV export blocks spreadsheet formula injection.
 * Delete the plugin and uninstall.php removes its table, options and page data.
 
+= Adding new SEO features =
+Each feature is a module. Create modules/<name>/class-seob-<name>.php, extend SEOB_Module
+(id, name, description, render_page, optional register and stats), require it in
+seo-boster.php and add it in SEOB_Plugin::core_modules(). It gets its own menu page,
+dashboard card and on/off switch automatically.
+
+Other plugins can add modules with the filter:
+add_filter( 'seo_boster_modules', function ( $modules ) { $modules[] = new My_Module(); return $modules; } );
+
+= Hooks =
+* seo_boster_capability: capability needed (default manage_options)
+* seo_boster_modules: register modules
+* seo_boster_excluded_ids: page IDs that never get keywords
+* seo_boster_sentence_templates: change the line templates
+* seo_boster_keywords_applied: action after a run ( $batch_id, $post_ids )
+
+= Area Pages =
+Replaces the old manual process (ACF import, CSV importer, ChatGPT CSV, Theme Builder).
+1. AI settings: choose any AI (Claude, OpenAI, Gemini, DeepSeek, OpenRouter, Groq, Mistral, Grok or any
+   OpenAI-compatible API) and paste the API key (stored encrypted, never shown again). Test it.
+2. Design: pick Built-in template (any theme), Divi (imports the SCO layout into Theme Builder
+   for Areas We Serve) or Elementor Pro (imports the Elementor layout as a Single template).
+   Layout colors are swapped for the site's brand colors; links to old client sites are fixed.
+   Divi and Elementor layouts need the free ACF plugin active.
+3. Create pages: business, services, keywords (one line per service, comma separated),
+   locations, phones, images per service from the Media Library. Click Create pages.
+4. Every Service x Location page is written one at a time in the background (keeps going if
+   the tab is closed), checked against the team rules (word counts, location in headings,
+   title case, banned words, no repeated sentences) and fixed automatically by asking again.
+   Titles, phones (tel:+1...), contact links and image rules are filled by code, never by AI.
+5. Report: progress bar, every page with keyword, status, View and Edit links,
+   Publish all drafts, Retry failed, Move pages to trash. Pages get Yoast / Rank Math title,
+   description and focus keyphrase, the Location term, a featured image and FAQ schema.
+
+The plugin creates the Areas We Serve post type, Location taxonomy and all ACF fields itself
+(same names and keys as the team's ACF export, plus the 3 fields the Elementor layout needed).
+
+= Page layout editor (Area Pages > Page layout) =
+One layout for every Area page, built into the plugin, so it works with any theme or builder.
+Show or hide sections, drag to reorder, duplicate, delete, add Custom text or Buttons sections,
+change backgrounds, spacing, alignment, button text, columns, image side, hide per device,
+and set brand color, buttons, corners, heading size and image shape for all pages.
+Live preview on a real Area page (desktop, tablet, phone). Nothing changes on the site until
+you press Save layout. Export a layout and import it on another site.
+
+= One-click setup (Area Pages > Setup) =
+Installs and activates ACF if needed and imports the team's ACF export (Locations field group,
+Areas We Serve post type, Location taxonomy) into ACF, like a manual ACF import. Safe to run twice.
+
+= Automatic images =
+Nothing to pick by hand. Every page gets its own matching photos from the Media Library (different
+photos on each location page), with SEO file names and alt text. With a free Pexels API key (AI & images
+tab) it also downloads stock photos when the library has too few. "Auto-fill images" shows the first
+page's photos if you want to check or change them.
+
+= Design in the Theme Builder, like before =
+"Set up this site" finds the site builder. On Divi it puts the SCO layout into Divi Theme Builder
+as a template for "All Areas We Serve"; on Elementor Pro it adds an Elementor single template with
+the same condition. Edit it there once and every Area page changes. Sites with no builder get the
+same SCO design from the plugin (Area Pages > Design). Colors are matched to the site brand, and a
+template that already exists is kept so your Theme Builder edits are never overwritten.
+
+= Menu and hub page (Area Pages > Menu & hub page) =
+Automatic: "Areas We Serve" > Locations > Services (or Services > Locations) is added to the site's
+live header menu by itself; only these items are ever changed, and it updates itself when pages are
+published or removed.
+Option 2: an "Areas We Serve" page with a banner and one card per location listing its services.
+Drag locations and services to set the order for both.
+
+= Data =
+Everything is stored in each site's own database. Nothing is shared between sites.
+
 == Changelog ==
+= 2.5.1 =
+* Fixed: Areas We Serve pages showed only the header and footer when the Design was "Keep site's existing design" and no Theme Builder template showed them (their content is all in ACF fields). Starting a job now installs the right design first (Divi or Elementor Pro template, else the built-in layout), and pages without any template show the built-in layout instead of an empty page. The Design tab warns when this is the case.
+* Elementor layout: the last call-to-action section now uses the page's own Section 7 heading, text, background photo and call button (it showed the old client's AC text, photo and phone).
+* Elementor layout: the Section 5 photo is a real photo of the page (it showed the site logo). Image grid, Auto-fill and per-page photos use exactly the photo fields the installed Elementor template shows.
+* Installing a fresh copy of the Elementor design switches the plugin's earlier template off (kept as a draft) so two templates never compete.
+* Fixed: the city appeared twice in SEO titles, meta descriptions, image titles and image file names when the keyword already contained it ("... in Palm Springs in Palm Springs").
 
 = 2.5.0 =
 * Top-Level 1-Click Master Undo ("Restore Everything Back to Original"):
-  - Prominent Top Master Restore bar visible across every tab in `Content & Image Updater`.
-  - Saves both per-step snapshots (`_seob_backup_snapshot`) and a first-ever pristine original snapshot (`_seob_cu_original_snapshot`) so multi-step edits can still be reverted 100% back to the original state.
-  - 1-Click Master Restore reverts all modified pages, Theme Builder layouts, content, images, colors, templates, SEO meta, and style tweaks back to before any update.
+  - Added a prominent Top Master Restore bar across all Content & Image Updater tabs showing exact count of modified pages/templates.
+  - Preserves a first-ever pristine original snapshot (`_seob_cu_original_snapshot`) across multi-step edits (Content Rewrite, Image Swaps, Find & Replace, Color Swaps, Layout Updates) in addition to single-step rollback (`_seob_backup_snapshot`).
+  - Clicking "Restore Everything Back to Original" reverts every modified page, Theme Builder template, image, color, layout meta, SEO meta, and custom style tweak back to the exact state before any changes were made.
 
 = 2.4.0 =
-* Existing Site Design Protection (Zero Forced Design Override on Install):
-  - Default design mode on fresh install changed to `existing` so SEO Boster never overrides existing Area Pages or site templates on install (`SEOB_AP_Design::settings()`, `SEOB_AP_Style`).
-  - Automatic navigation menu sync on install disabled (`SEOB_AP_Nav::settings()`) so existing client menus stay untouched.
-* Content & Image Updater > 3. Design & Style (Keep Existing) (`class-seob-cu-designer.php`):
-  - Active Design Guard banner & per-row `Edit Design` links (Divi Visual Builder, Elementor, Theme Customizer) + 1-click "Disable Plugin Template Override".
-  - Optional Non-Destructive Design Tweaks (off/blank by default): scoped colors, H1/H2/body typography sizes, container width, section padding, button/image radius, hide title, and sanitized Custom CSS.
-  - Bulk Brand Color Swapper (Divi / Elementor pages & active Divi Theme Builder body layouts) and Bulk Page Template / Divi Layout Updater with pre-update Snapshot Rollback (`_wp_page_template`, `_et_pb_page_layout`, `_et_pb_show_title`).
+* Existing Site Design Protection (Zero Forced Template Override on Install):
+  - Default design mode on fresh install changed from built-in override to `existing` (keeps the site's current Divi Theme Builder, Elementor, or WordPress theme design untouched on activation).
+  - Live navigation menu is no longer auto-modified on plugin activation when existing Area pages already exist.
+* Content & Image Updater > 3. Design & Style (Keep Existing):
+  - Active Design Guard banner with 1-click "Keep Site's Original Design (Turn Off Override)" button and direct links to Divi Visual Builder, Theme Builder, Elementor, or Customizer.
+  - Optional Non-Destructive Visual & CSS Tweaks (all blank/off by default): tweak heading/text/link/button colors, H1/H2/body sizes, spacing, corner radius, hide title, or custom CSS cleanly on top of existing design.
+  - Bulk Brand Color Swapper (Divi / Elementor) & Bulk Page Template / Divi Layout Updater with automatic rollback snapshots (`_wp_page_template`, `_et_pb_page_layout`, `_et_pb_show_title`).
+
+= 2.3.0 =
+* New Standalone Module: Content & Image Updater (`modules/content-updater/`):
+  - Scans existing client pages (ACF, Divi, Elementor, Gutenberg/Classic), detects city-normalized Duplicate % and shared photos.
+  - Rewrites content uniquely per page with anti-duplicate memory and creative local angles without breaking builder design or URL slugs.
+  - Bulk swaps unique photos (Magnific, Media Library rotation, Pexels, Custom Multi-Photo Pool) and provides Zero-AI Bulk Find & Replace with Dry-Run preview and 1-Click Rollback snapshots.
+
+= 2.2.0 =
+* Built-in SEMrush Live v4 API engine + default agency PAT key with zero-downtime Google Suggest fallback.
+
+= 2.1.0 =
+* Autonomous Keyword Research & Search Volume engine (live Google Suggest 5 intent seeds, search volume, KD%, CPC, CSV export).
+
+= 2.0.0 =
+* Complete Integration of SEO Pilot Architecture and Rich Schema Engine.
+* Rich JSON-LD Schema on Every Page: LocalBusiness / Organization, Service schema, FAQPage schema (auto-extracted from ACF fields and Divi accordions), BreadcrumbList, and WebPage schema.
+* Core Pages Optimizer Module: Audit and calibrate static site pages (Home, About, Services) to 85+ Rank Math score with strict heading structure and 1-click rollback snapshots.
+* SEMrush Bulk CSV Drop-In & Clustering: 1-click query generator helper ({Service} {City}) and drag-and-drop CSV parser that clusters keywords by highest Volume and lowest KD%.
+* Deterministic Rank Math 85+ Postmeta Bridge: Precise mathematical scoring calibration (Title, Description, Keyword Density 1.0-1.4%, Slug, Subheadings, Robots index, Yoast fallback).
+* Divi Blurb & Masonry Gallery Image Alt Fix: Tier 1 shortcode injection (`image_alt`) and Tier 2 runtime front-end `the_content` filter (priority 999) ensuring 0 missing alt tags.
+* Side-by-Side Review & Approval Table: Human-in-the-Loop review table showing projected scores and keyword metrics with 1-click batch publishing.
+* 1-Click Rollback Snapshot Safety: Automatic snapshots stored in postmeta before page modifications.
+
+= 1.9.0 =
+* New Divi Theme Builder layout (5 sections: hero, photo with text and buttons, colored section with photo, FAQ, call-to-action with background photo).
+* The layout's brand colors are read from the layout itself and changed to the site's brand colors; black, white and greys stay.
+* Fonts, heading sizes (desktop, tablet, phone), text, FAQ and buttons follow the site where the plugin is installed. Big display headings (H5, H6) use the site's H2 style.
+* Image grid and Auto-fill show only the photos the installed template uses.
+* Buttons hidden by design stay hidden; only phone-only hiding is removed.
+
+= 1.8.5 =
+* Buttons: the main button is now the site's call-to-action (the filled button in the hero), the second is the next filled style. Buttons on Area pages are always an exact copy (other button plugins' default CSS can no longer override them).
+* A button that blends into its section switches to the site's other button style (or a white / dark version), so every button stays visible.
+* Theme Builder template fixes (run once, fonts and your edits stay): hero gets the page photo with a dark layer, sections with white text on a light color get a darker shade, FAQ titles readable on every screen (sizes for desktop, tablet, phone and 1.35 line spacing), "Contact Us" no longer hidden on phones.
+* Button pairs sit in one neat row that wraps on small screens; on very narrow phones they are full width.
+
+= 1.8.4 =
+* Auto-fill images now fills every cell for every service: matching photos first, then good general photos of the business (each service gets different ones), Magnific photos when the library has too few, and the site icon or logo for the Section 5 icon on every row.
+* Photos picked by hand are never replaced by Auto-fill. Pressing Auto-fill again refreshes only the auto-filled cells.
+* With Magnific, auto-filled photos are a preview and fallback: every page still gets its own new photos.
+
+= 1.8.3 =
+* Fixed: Areas We Serve dropdown piled up on Divi Theme Builder headers. The Divi mega-menu class is no longer used (and is removed from menus built before); locations now show as a clean list and each opens its services beside it, to the left when there is no room on the right.
+* Phone menu: every location shows an arrow and opens with a tap, even when the theme hides nested arrows.
+
+= 1.8.2 =
+* Divi and Elementor sites: the site's fonts, sizes, line spacing and buttons (colors, corners, border, padding, hover, shadow) are written into the Theme Builder template itself, once. All later design changes are made in the Theme Builder and show on every Area page; the plugin no longer forces typography CSS on those pages.
+* Removed the SEO Boster layout editor on Theme Builder sites (it stays only for sites without a builder).
+* Setup tab: "Edit design in Theme Builder" and "Copy the site look again" (asks before replacing template font and button edits).
+
+= 1.8.1 =
+* Buttons on Area pages are now an exact copy of the site's buttons: font, size, colors, gradient, border, corners, shadow, padding and the hover effect.
+* A second button style (for example an outline "Contact Us" button) is read and copied too.
+* Site button copy now wins over Divi and Elementor module styles that use strong selectors.
+* Design tab shows a live preview of the copied buttons. Sites measured by 1.8.0 are measured again automatically.
+
+= 1.8.0 =
+* Magnific images (default): every page gets its own new stock photos from Magnific, downloaded into
+  the Media Library with the page's SEO file name (balayage-in-cary-nc-1.jpg) and alt text. Media
+  Library photos fill any gap. Photos picked by hand for a service are still used.
+* The agency Magnific key is built into the plugin (includes/agency-config.php), so nothing has to be
+  typed on each site. A key saved on a site or SEOB_MAGNIFIC_KEY in wp-config.php wins over it.
+* "Test Magnific" button and last-error notice on the AI & images tab.
+
+= 1.7.0 =
+* Same look as the site: the plugin reads the homepage at desktop, tablet and phone width and gives
+  Area pages (and the hub page) the same heading and text fonts, sizes, weights, line spacing and
+  button shape, on every screen size. Works with Divi, Elementor and the built-in template. Runs by
+  itself, refreshes every 2 weeks, "Read the site again" on the Design tab. Font files the homepage
+  uses are loaded on Area pages too.
+* Phone menu: Areas We Serve opens and closes with a tap (location, then its services) instead of
+  showing every item open. Divi desktop shows 5 or more locations as a mega menu (columns).
+
+= 1.6.0 =
+* Automatic menu: "Areas We Serve" > Locations > Services is added to the site's live header menu by
+  itself as soon as Area pages are published, and updates itself the moment pages are published or
+  removed (no button, no waiting for cron). Sites that already have published pages get it once
+  automatically after the update.
+* It goes before "Contact" the first time; if you move it in Appearance > Menus it stays there.
+* "Remove from menu" turns the automatic menu off until "Add to menu" is pressed again.
+
+= 1.5.0 =
+* Any AI: choose Claude, OpenAI, Google Gemini, DeepSeek, OpenRouter (hundreds of models), Groq, Mistral,
+  xAI Grok, or "Other / custom" for any OpenAI-compatible API (paste its address).
+* Each provider keeps its own encrypted key, so you can switch any time without typing keys again.
+* "Show my models" lists the models your key can use. Leave the model empty and the plugin picks a good
+  one itself, and picks another automatically if a model name stops working.
+* Requests adjust themselves when a provider does not accept a setting (JSON mode, token limit).
 
 = 2.3.0 =
 * New Standalone Module: Content & Image Updater (Bulk Existing Pages Differentiator):
@@ -68,7 +224,7 @@ run can be undone in one click from the report.
   - 1-Click Unique Content Differentiation: Bulk rewrites headings, body paragraphs, boxes, and FAQs per page with anti-duplicate memory and creative local angles so no two city pages share copy (preserves page builder styles, shortcode attributes, and URL slugs).
   - Bulk Unique Image Swapper (Zero-AI capable): Assigns unique photos per page via Magnific Stock Photos, Smart Media Library Rotation (+ Pexels), or Custom Multi-Photo Pool with SEO filenames and localized alt attributes.
   - Bulk Find & Replace (Zero-AI): Safe dry-run preview & apply across ACF fields, Divi shortcodes, Elementor JSON widgets, post content, and SEO meta.
-  - Background Batch Queue with parallel AJAX workers, Cron fallback, Before/After metrics, and 1-Click Individual & Full-Batch Rollback snapshots.
+  - Background Batch Queue (`seob_cu_jobs` / `seob_cu_items`) with parallel AJAX workers, Cron fallback, Before/After metrics, and 1-Click Individual & Full-Batch Rollback snapshots (including Featured Image & Elementor JSON).
 
 = 2.2.0 =
 * Built-in SEMrush Live API Engine & Default Agency PAT Key:

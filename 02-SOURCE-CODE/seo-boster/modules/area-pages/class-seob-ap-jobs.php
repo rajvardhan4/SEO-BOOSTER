@@ -400,11 +400,12 @@ class SEOB_AP_Jobs {
 	 */
 	private static function page_image_copies( array $v, $post_id ) {
 		$city = SEOB_AP_Writer::city( $v['location'] );
-		$base = sanitize_title( ( '' !== $v['primary_keyword'] ? $v['primary_keyword'] : $v['service'] ) . ' in ' . $v['location'] );
+		$base = sanitize_title( SEOB_RankMath_Bridge::in_city( '' !== $v['primary_keyword'] ? $v['primary_keyword'] : $v['service'], $v['location'] ) );
 		$alts = array(
 			'section_2_left_image'       => 'section_2_left_image_alt_tag',
 			'section_3_right_image'      => 'section_3_right_image_alt_tag',
 			'section_4_right_image'      => 'section_4_right_image_alt_tag',
+			'section_5_right_image'      => '',
 			'section_7_background_image' => '',
 		);
 		$n = 0;

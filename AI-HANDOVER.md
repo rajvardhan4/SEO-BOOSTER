@@ -2,8 +2,8 @@
 
 **Project Name:** SEO Boster (with 1-Click Master Restore Safeguard, Existing Design Protection, Standalone Content & Image Updater, SEO Pilot Architecture, Rich Schema Engine, Autonomous Keyword Engine & SEMrush Live API)  
 **Author / Plugin Name:** Rajvardhan Singh Rathore / SEO Boster  
-**Last Updated:** 2026-12-01 18:27:00 IST (Asia/Kolkata)  
-**Current Plugin Version:** **2.5.0** (`01-PLUGIN-INSTALL/seo-boster-v2.5.0.zip`)  
+**Last Updated:** 2026-12-21 IST (Asia/Kolkata)  
+**Current Plugin Version:** **2.5.1** (`01-PLUGIN-INSTALL/seo-boster-v2.5.1.zip`)  
 **Target Environment:** WordPress 6.0+ (PHP 7.4+), Divi 4+, Elementor Pro, ACF Pro, Rank Math SEO / Yoast SEO  
 
 ---
@@ -43,6 +43,7 @@
 | R016 | Standalone Existing Pages Content & Image Updater (`modules/content-updater/`): Separate module for existing client sites where Area Pages or normal pages already exist. Scans ACF, Divi, Elementor, and WP Block pages; flags duplicate content % & shared photos; rewrites content uniquely per page with anti-duplicate memory & creative local angles (preserving design/slugs); swaps unique photos per page (Magnific, Media Library rotation, Pexels, Custom Multi-Photo Pool); includes Zero-AI Bulk Find & Replace with Dry-Run preview and pre-update Snapshot + Batch Rollback. | User Request (2026-12-01) | Completed (v2.3.0) |
 | R017 | Existing Site Design Protection & Design/Style Controls: Never override site's existing design (`builtin` template) or live navigation menu automatically on plugin install (`SEOB_AP_Design` defaults to `'existing'`, `SEOB_AP_Nav` defaults `'auto' => 0`). Inside `Content & Image Updater`, add `3. Design & Style (Keep Existing)` tab (`SEOB_CU_Designer`) with Active Design Guard, 1-click Disable Plugin Override, per-row `Edit Design` links, Optional Non-Destructive Visual & CSS Tweaks (off by default), Bulk Divi/Elementor Brand Color Swapper, and Bulk WP Page Template / Divi Layout Updater with snapshot rollback. | User Request (2026-12-01) | Completed (v2.4.0) |
 | R018 | 1-Click Top Master Restore Everything Back to Original Safeguard: Prominent button at the top of `Content & Image Updater` (visible on every tab) that restores all changed content, images, SEO meta, brand colors, page templates/Divi layouts, and optional Style Tweaks back to their exact pre-change original state across single or multi-step edits, clears caches, and updates queue job states. | User Request (2026-12-01) | Completed (v2.5.0) |
+| R019 | Elementor sites work out of the box (found on funtastikballoons.com, Elementor Pro + Hello Elementor): with Design = existing and no template, Area pages were empty (ACF-only content). `SEOB_AP_Design::area_has_template()` (Elementor Pro single conditions / Divi `_et_use_on`) + `ensure_design()` called before every new job; front fallback to the built-in layout when no template shows the page; Design tab warning. Elementor layout: last section linked to section_7 heading/description/background/call button; section_5_right_image is a photo (photo_fields, page copies, `used_image_fields()` reads acf-image tags of the installed Elementor template); fresh install drafts the old plugin template. `SEOB_RankMath_Bridge::in_city()` stops "in {city}" being added twice (titles, metas, image names). | User Request (2026-12-21) | Completed (v2.5.1) |
 
 ---
 
@@ -73,13 +74,14 @@
 
 ## 4. Current State & Site Inventory
 
-- **Git Repository:** `https://github.com/rajvardhan4/SEO-BOOSTER.git` (Branch `main` - Ready for v2.5.0 commit & push).
+- **Git Repository:** `https://github.com/rajvardhan4/SEO-BOOSTER.git` (Branch `main`, v2.5.1 pushed). Repository is PUBLIC and `includes/agency-config.php` holds the agency keys: make it private and rotate the keys.
 - **Plugin Source:** `02-SOURCE-CODE/seo-boster/` (v2.5.0 - all 51 PHP files passed PHP 8.2.29 linting with 0 errors; all 8 integration tests in `06-TEST-TOOLS/test-content-updater.php` passed).
 - **Installable Zip:** `01-PLUGIN-INSTALL/seo-boster-v2.5.0.zip` (265,635 bytes, 63 entries, strict POSIX forward-slash paths, 0 backslashes, verified).
 - **Credentials:**
   - Magnific Agency Key: configured in `includes/agency-config.php`
   - SEMrush Agency PAT Token: configured in `includes/agency-config.php`
 - **Test Sites Status:**
+  - `funtastikballoons.com`: Elementor Pro + Hello Elementor child. v2.5.0 installed; job 3 made 36 draft Area pages (Birthdays etc. x Coachella Valley cities); Setup run on 2026-12-21 installed the Elementor template (ID 5050, still the 2.5.0 layout with the old client's last section). After uploading 2.5.1: Setup with "Install a fresh copy of the design". Host returns 503 under load now and then.
   - `stapaverkings.com`: Demo site (Divi + Divi Essential). 6 services x 12 locations generated. Target: Upload v2.2.0.
   - `lmgdemo2.com/maeve`: Maeve Salon (Divi + Rank Math).
   - `lmgdemo2.com/penn`: Penn Pallet (Divi). First test site (v1.3.x).

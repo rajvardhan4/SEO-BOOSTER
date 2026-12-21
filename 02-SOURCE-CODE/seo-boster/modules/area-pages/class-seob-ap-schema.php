@@ -35,6 +35,7 @@ class SEOB_AP_Schema {
 			'section_3_right_image'      => __( 'Section 3 image', 'seo-boster' ),
 			'section_4_right_image'      => __( 'Section 4 image', 'seo-boster' ),
 			'section_5_same_image'       => __( 'Section 5 icon', 'seo-boster' ),
+			'section_5_right_image'      => __( 'Section 5 image', 'seo-boster' ),
 			'section_7_background_image' => __( 'Section 7 background', 'seo-boster' ),
 		);
 	}

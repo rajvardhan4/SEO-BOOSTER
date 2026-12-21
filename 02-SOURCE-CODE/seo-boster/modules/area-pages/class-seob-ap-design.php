@@ -255,6 +255,64 @@ class SEOB_AP_Design {
 	}
 
 	/**
+	 * True when a Theme Builder template on the site (the plugin's or the site's own) shows Area pages.
+	 */
+	public static function area_has_template() {
+		$pt = SEOB_AP_Schema::POST_TYPE;
+		if ( self::has_elementor_pro() ) {
+			$all = get_option( 'elementor_pro_theme_builder_conditions', array() );
+			foreach ( ( is_array( $all ) && isset( $all['single'] ) ? (array) $all['single'] : array() ) as $id => $conds ) {
+				if ( 'publish' !== get_post_status( (int) $id ) ) {
+					continue;
+				}
+				foreach ( (array) $conds as $c ) {
+					$c = (string) $c;
+					if ( 0 === strpos( $c, 'include/' ) && ( false !== strpos( $c, '/' . $pt ) || 'include/singular' === $c || 'include/general' === $c ) ) {
+						return true;
+					}
+				}
+			}
+		}
+		if ( self::has_divi() ) {
+			$ids = get_posts(
+				array(
+					'post_type'      => 'et_template',
+					'post_status'    => 'publish',
+					'posts_per_page' => 50,
+					'fields'         => 'ids',
+					'no_found_rows'  => true,
+				)
+			);
+			foreach ( $ids as $id ) {
+				if ( '0' === (string) get_post_meta( $id, '_et_enabled', true ) || ! (int) get_post_meta( $id, '_et_body_layout_id', true ) ) {
+					continue;
+				}
+				foreach ( (array) get_post_meta( $id, '_et_use_on' ) as $use ) {
+					if ( false !== strpos( (string) $use, 'post_type:' . $pt ) || 'singular:post_type:all' === $use ) {
+						return true;
+					}
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Before pages are made: "Keep site's existing design" only works when a template shows Area pages
+	 * (all their content is in ACF fields, the theme's normal page shows none of it). Without one,
+	 * put the right design in place now (Divi or Elementor Pro template, else the built-in layout).
+	 *
+	 * @return string|false Mode installed, or false when nothing was needed.
+	 */
+	public static function ensure_design() {
+		if ( 'existing' !== self::settings()['mode'] || self::area_has_template() ) {
+			return false;
+		}
+		$r = self::auto_install( false );
+		return $r['mode'];
+	}
+
+	/**
 	 * Image fields the page design really shows (Divi: the installed template's dynamic fields).
 	 * Other designs show all of them.
 	 *
@@ -266,8 +324,32 @@ class SEOB_AP_Design {
 			return $cache;
 		}
 		$all   = array_keys( SEOB_AP_Schema::image_fields() );
-		$cache = $all;
-		if ( 'divi' !== self::settings()['mode'] ) {
+		$mode  = self::settings()['mode'];
+		// The built-in layout and a site's own design show every field except the Elementor-only photo.
+		$cache = array_values( array_diff( $all, array( 'section_5_right_image' ) ) );
+		if ( 'elementor' === $mode ) {
+			// Elementor: the ACF image tags of the installed template (or the layout file).
+			$id   = (int) self::settings()['el_template'];
+			$data = $id ? (string) get_post_meta( $id, '_elementor_data', true ) : '';
+			$data = '' !== $data ? $data : (string) wp_json_encode( self::elementor_source() );
+			$used = array();
+			if ( preg_match_all( '/name=\\?"acf-image\\?"\s+settings=\\?"([^"\\]+)/', $data, $m ) ) {
+				foreach ( $m[1] as $set ) {
+					$j = json_decode( rawurldecode( $set ), true );
+					if ( isset( $j['key'] ) && false !== strpos( $j['key'], ':' ) ) {
+						$used[] = substr( $j['key'], strpos( $j['key'], ':' ) + 1 );
+					}
+				}
+			}
+			// The layout's "section_4_left_image" tag reads the Section 4 photo field by its key.
+			if ( in_array( 'section_4_left_image', $used, true ) ) {
+				$used[] = 'section_4_right_image';
+			}
+			$keep  = array_values( array_intersect( $all, $used ) );
+			$cache = $keep ? $keep : $cache;
+			return $cache;
+		}
+		if ( 'divi' !== $mode ) {
 			return $cache;
 		}
 		$body    = class_exists( 'SEOB_AP_Bake' ) ? SEOB_AP_Bake::divi_body_id() : 0;
@@ -654,6 +736,18 @@ class SEOB_AP_Design {
 			return new WP_Error( 'seob_el_json', __( 'Could not prepare the Elementor layout.', 'seo-boster' ) );
 		}
 
+		// A fresh copy replaces the plugin's earlier template: switch the old one off (kept as a draft).
+		$old_tpl = (int) self::settings()['el_template'];
+		if ( $old_tpl && 'elementor_library' === get_post_type( $old_tpl ) ) {
+			delete_post_meta( $old_tpl, '_elementor_conditions' );
+			$all_c = get_option( 'elementor_pro_theme_builder_conditions', array() );
+			if ( is_array( $all_c ) && isset( $all_c['single'][ $old_tpl ] ) ) {
+				unset( $all_c['single'][ $old_tpl ] );
+				update_option( 'elementor_pro_theme_builder_conditions', $all_c );
+			}
+			wp_update_post( array( 'ID' => $old_tpl, 'post_status' => 'draft' ) );
+		}
+
 		$id = wp_insert_post(
 			array(
 				'post_type'   => 'elementor_library',
@@ -707,7 +801,10 @@ class SEOB_AP_Design {
 	 * @param string $template Template path.
 	 */
 	public function template( $template ) {
-		if ( 'builtin' === self::settings()['mode'] && is_singular( SEOB_AP_Schema::POST_TYPE ) ) {
+		$mode = self::settings()['mode'];
+		// "Existing design" with nothing to show the ACF content: built-in layout instead of an empty page.
+		$bare = 'existing' === $mode && is_singular( SEOB_AP_Schema::POST_TYPE ) && ! self::area_has_template();
+		if ( ( 'builtin' === $mode || $bare ) && is_singular( SEOB_AP_Schema::POST_TYPE ) ) {
 			$own = SEOB_DIR . 'modules/area-pages/templates/single-area.php';
 			if ( is_readable( $own ) ) {
 				$layout = self::preview_layout();

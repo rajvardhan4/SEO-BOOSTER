@@ -145,7 +145,7 @@ class SEOB_Image_Optimizer {
 		$location = get_post_meta( $post_id, 'location', true );
 
 		if ( ! empty( $keyword ) && ! empty( $location ) ) {
-			return sprintf( '%s in %s - %s', $keyword, $location, $site_name );
+			return sprintf( '%s - %s', SEOB_RankMath_Bridge::in_city( $keyword, $location ), $site_name );
 		}
 
 		if ( ! empty( $keyword ) ) {

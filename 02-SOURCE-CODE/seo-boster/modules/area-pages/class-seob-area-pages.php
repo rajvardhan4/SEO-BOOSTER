@@ -394,6 +394,8 @@ class SEOB_Area_Pages extends SEOB_Module {
 		if ( false === get_option( SEOB_AP_Nav::OPTION, false ) ) {
 			SEOB_AP_Nav::save( array( 'auto' => 1 ) );
 		}
+		// Pages need a design that shows their ACF fields: install one now if the site has none.
+		SEOB_AP_Design::ensure_design();
 		$job_id = SEOB_AP_Jobs::create( $settings );
 		delete_transient( 'seob_ap_form_' . get_current_user_id() );
 		SEOB_Security::redirect( $this->admin_url( array( 'tab' => 'jobs', 'job' => $job_id ) ) );
@@ -1142,6 +1144,14 @@ class SEOB_Area_Pages extends SEOB_Module {
 		$accent   = SEOB_AP_Design::accent();
 		$report   = get_transient( 'seob_ap_setup_report_' . get_current_user_id() );
 		$style    = SEOB_AP_Style::get();
+		if ( 'existing' === $d['mode'] && ! SEOB_AP_Design::area_has_template() ) {
+			SEOB_Admin::notice(
+				'warning',
+				SEOB_AP_Design::has_elementor_pro() || SEOB_AP_Design::has_divi()
+					? __( 'No Theme Builder template shows Areas We Serve pages yet, so they would look empty (all their content is in ACF fields). Press "Set up this site" below: it adds the layout to your Theme Builder. Until then the plugin shows them with its built-in layout.', 'seo-boster' )
+					: __( 'This site has no Theme Builder template for Areas We Serve pages, so the plugin shows them with its built-in layout.', 'seo-boster' )
+			);
+		}
 		?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="seob-card">
 			<?php SEOB_Security::field( 'seob_ap_style_save' ); ?>

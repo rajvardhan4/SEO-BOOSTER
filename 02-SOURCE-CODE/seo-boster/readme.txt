@@ -4,7 +4,7 @@ Tags: seo, keywords, on-page seo, yoast, rank math, semrush, keyword research, s
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 2.5.0
+Stable tag: 2.5.1
 License: GPLv2 or later
 
 Comprehensive Agency-Grade SEO Automation Suite. Built-in Autonomous Keyword Research & Search Volume Engine (SEMrush Alternative), Rich JSON-LD Schema Markup Engine, Deterministic Rank Math 85+ Scorer, Divi Image Alt Fixer, and 1-Click Rollback Safeguards.
@@ -107,6 +107,13 @@ Drag locations and services to set the order for both.
 Everything is stored in each site's own database. Nothing is shared between sites.
 
 == Changelog ==
+= 2.5.1 =
+* Fixed: Areas We Serve pages showed only the header and footer when the Design was "Keep site's existing design" and no Theme Builder template showed them (their content is all in ACF fields). Starting a job now installs the right design first (Divi or Elementor Pro template, else the built-in layout), and pages without any template show the built-in layout instead of an empty page. The Design tab warns when this is the case.
+* Elementor layout: the last call-to-action section now uses the page's own Section 7 heading, text, background photo and call button (it showed the old client's AC text, photo and phone).
+* Elementor layout: the Section 5 photo is a real photo of the page (it showed the site logo). Image grid, Auto-fill and per-page photos use exactly the photo fields the installed Elementor template shows.
+* Installing a fresh copy of the Elementor design switches the plugin's earlier template off (kept as a draft) so two templates never compete.
+* Fixed: the city appeared twice in SEO titles, meta descriptions, image titles and image file names when the keyword already contained it ("... in Palm Springs in Palm Springs").
+
 = 2.5.0 =
 * Top-Level 1-Click Master Undo ("Restore Everything Back to Original"):
   - Added a prominent Top Master Restore bar across all Content & Image Updater tabs showing exact count of modified pages/templates.

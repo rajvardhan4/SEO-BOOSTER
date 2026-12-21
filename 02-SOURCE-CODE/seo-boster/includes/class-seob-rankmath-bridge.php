@@ -284,12 +284,32 @@ class SEOB_RankMath_Bridge {
 	 * @param string $site_name Site brand name.
 	 * @return string
 	 */
+	/**
+	 * "{phrase} in {location}", but no second city when the phrase already names it
+	 * (an AI keyword like "balloon decor in Palm Springs" stays as it is).
+	 *
+	 * @param string $phrase   Keyword or service.
+	 * @param string $location City, may include the state ("Palm Springs, CA").
+	 */
+	public static function in_city( $phrase, $location ) {
+		$phrase   = trim( (string) $phrase );
+		$location = trim( (string) $location );
+		if ( '' === $location ) {
+			return $phrase;
+		}
+		$city = trim( explode( ',', $location )[0] );
+		if ( '' !== $city && false !== stripos( $phrase, $city ) ) {
+			return $phrase;
+		}
+		return '' === $phrase ? $location : $phrase . ' in ' . $location;
+	}
+
 	public static function build_calibrated_title( $keyword, $location = '', $site_name = '' ) {
 		$site_name = $site_name ? $site_name : get_bloginfo( 'name' );
 		$parts     = array();
 
 		if ( $location ) {
-			$title = sprintf( '%s in %s', $keyword, $location );
+			$title = self::in_city( $keyword, $location );
 		} else {
 			$title = $keyword;
 		}
@@ -324,7 +344,7 @@ class SEOB_RankMath_Bridge {
 	public static function build_calibrated_desc( $keyword, $service, $location = '', $phone = '' ) {
 		$phone_cta = $phone ? sprintf( ' Call %s for a free quote!', $phone ) : ' Contact us today for a free quote!';
 		if ( $location ) {
-			$desc = sprintf( 'Looking for %s in %s? We deliver trusted, top-rated %s with guaranteed satisfaction.%s', $keyword, $location, strtolower( $service ), $phone_cta );
+			$desc = sprintf( 'Looking for %s? We deliver trusted, top-rated %s with guaranteed satisfaction.%s', self::in_city( $keyword, $location ), strtolower( $service ), $phone_cta );
 		} else {
 			$desc = sprintf( 'Looking for %s? We deliver professional, top-rated %s with guaranteed satisfaction.%s', $keyword, strtolower( $service ), $phone_cta );
 		}

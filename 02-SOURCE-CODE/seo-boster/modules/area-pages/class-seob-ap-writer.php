@@ -124,7 +124,7 @@ class SEOB_AP_Writer {
 
 	/** The 4 section photo fields, in the order photos are given to a page. */
 	public static function photo_fields() {
-		$all  = array( 'section_2_left_image', 'section_3_right_image', 'section_4_right_image', 'section_7_background_image' );
+		$all  = array( 'section_2_left_image', 'section_3_right_image', 'section_4_right_image', 'section_5_right_image', 'section_7_background_image' );
 		$used = array_values( array_intersect( $all, SEOB_AP_Design::used_image_fields() ) );
 		return $used ? $used : $all;
 	}
@@ -415,7 +415,15 @@ PROMPT;
 				$v[ $field ] = $id ? $id : '';
 			}
 		}
-		$v['section_5_right_image'] = $v['section_5_same_image'];
+		// Section 5 photo (Elementor layout): a photo of its own; else another photo of the page, never the icon or logo.
+		if ( empty( $v['section_5_right_image'] ) ) {
+			foreach ( array( 'section_4_right_image', 'section_3_right_image', 'section_2_left_image' ) as $f ) {
+				if ( ! empty( $v[ $f ] ) ) {
+					$v['section_5_right_image'] = $v[ $f ];
+					break;
+				}
+			}
+		}
 
 		// SEO title and description (Rank Math 85+ calibrated).
 		$title = $ai['seo_title'];
