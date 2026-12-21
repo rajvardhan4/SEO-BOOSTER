@@ -4,7 +4,7 @@ Tags: seo, keywords, on-page seo, yoast, rank math, semrush, keyword research, s
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 2.5.3
+Stable tag: 2.5.4
 License: GPLv2 or later
 
 Comprehensive Agency-Grade SEO Automation Suite. Built-in Autonomous Keyword Research & Search Volume Engine (SEMrush Alternative), Rich JSON-LD Schema Markup Engine, Deterministic Rank Math 85+ Scorer, Divi Image Alt Fixer, and 1-Click Rollback Safeguards.
@@ -107,6 +107,10 @@ Drag locations and services to set the order for both.
 Everything is stored in each site's own database. Nothing is shared between sites.
 
 == Changelog ==
+= 2.5.4 =
+* Fixed (2.5.3): on Areas We Serve edit screens the Yoast box showed an empty SEO title and meta description. The plugin's editor script loaded Yoast's classic editor script a second time, which reset the Yoast box. Saved titles and descriptions were never lost. Do not save Area pages in the editor while 2.5.3 is installed.
+* The one-time fix for older pages now changes only the focus keyphrase and the opening line. SEO title, meta description and slug are never touched, and the old values are kept as a backup.
+
 = 2.5.3 =
 * Yoast SEO and Rank Math now read Areas We Serve pages in the editor. The page text lives in ACF fields, which those plugins never read, so they showed "Text length: 0 words", "No internal links", no keyphrase in introduction and density 0. The plugin now hands them the page's real headings, text, images (with alt text) and Contact links, updated live while you edit. Tested on a live Yoast site: 0 words became about 1,100 words, internal links and images pass.
 * New pages: the AI focus keyphrase is short (2 to 4 words, no city, Yoast "Keyphrase length"), opens the first paragraph and is used a few times in the text. The meta description always contains it and stays under 156 characters.

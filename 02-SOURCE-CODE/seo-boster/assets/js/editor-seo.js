@@ -94,14 +94,22 @@
 		}
 	} );
 
+	// Start only after the page and the SEO plugin have fully loaded their own data.
 	var tries = 0, done = { y: false, r: false };
-	( function start() {
+	function start() {
 		done.y = done.y || yoast();
 		done.r = done.r || rankMath();
 		if ( done.y || done.r ) {
 			refresh();
-		} else if ( ++tries < 40 ) {
+		} else if ( ++tries < 60 ) {
 			setTimeout( start, 500 );
 		}
-	}() );
+	}
+	if ( document.readyState === 'complete' ) {
+		setTimeout( start, 1500 );
+	} else {
+		window.addEventListener( 'load', function () {
+			setTimeout( start, 1500 );
+		} );
+	}
 }() );

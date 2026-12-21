@@ -20,7 +20,8 @@ class SEOB_AP_Editor_SEO {
 
 	/**
 	 * One time, no AI: pages made before 2.5.3 get a short focus keyphrase (no city,
-	 * 4 words at most), the keyphrase in the opening line, and in the meta description.
+	 * 4 words at most) and the keyphrase in the opening line. Title, meta description
+	 * and slug are never changed. Old values are kept in _seob_pre253.
 	 */
 	public static function fix_existing() {
 		if ( get_option( 'seob_ap_kw_fix_253' ) || wp_doing_ajax() || ! current_user_can( 'edit_posts' ) ) {
@@ -56,8 +57,17 @@ class SEOB_AP_Editor_SEO {
 		if ( '' === $kw ) {
 			return;
 		}
-		$service = (string) get_post_meta( $id, '_seob_ap_service', true );
-		$service = '' !== $service ? $service : ( false !== $pos ? substr( $title, 0, $pos ) : $kw );
+		// Backup of what this fix changes, once.
+		if ( ! get_post_meta( $id, '_seob_pre253', true ) ) {
+			update_post_meta(
+				$id,
+				'_seob_pre253',
+				array(
+					'keyword' => $old,
+					'intro'   => (string) get_post_meta( $id, 'section_2_description', true ),
+				)
+			);
+		}
 
 		$intro = (string) get_post_meta( $id, 'section_2_description', true );
 		if ( '' !== $intro && false === stripos( wp_strip_all_tags( $intro ), $kw ) ) {
@@ -68,15 +78,10 @@ class SEOB_AP_Editor_SEO {
 			SEOB_AP_Schema::save_field( $id, 'section_2_description', $intro );
 		}
 
-		$seo_title = (string) get_post_meta( $id, 'seo_title', true );
-		$meta      = (string) get_post_meta( $id, 'meta_desc', true );
-		if ( false === stripos( $meta, $kw ) ) {
-			$meta = SEOB_RankMath_Bridge::build_calibrated_desc( $kw, $service, $loc, '' );
-		}
-		if ( '' === $seo_title ) {
-			$seo_title = SEOB_RankMath_Bridge::build_calibrated_title( $kw, $city, get_bloginfo( 'name' ) );
-		}
-		SEOB_RankMath_Bridge::inject_postmeta( $id, $seo_title, $meta, $kw );
+		// Only the focus keyphrase changes. SEO title, meta description and slug stay exactly as they are.
+		update_post_meta( $id, '_seob_ap_keyword', $kw );
+		update_post_meta( $id, '_yoast_wpseo_focuskw', $kw );
+		update_post_meta( $id, 'rank_math_focus_keyword', $kw );
 	}
 
 	/**
@@ -148,13 +153,10 @@ class SEOB_AP_Editor_SEO {
 				}
 			}
 		}
-		$deps = array();
-		foreach ( array( 'yoast-seo-post-edit', 'yoast-seo-post-edit-classic', 'rank-math-analyzer', 'rank-math-gutenberg', 'rank-math-post-metabox' ) as $h ) {
-			if ( wp_script_is( $h, 'registered' ) ) {
-				$deps[] = $h;
-			}
-		}
-		wp_enqueue_script( 'seob-editor-seo', SEOB_URL . 'assets/js/editor-seo.js', $deps, SEOB_VERSION, true );
+		// No dependencies on purpose: naming Yoast's scripts as dependencies makes WordPress load
+		// both its block and classic editor scripts, and the second copy empties the SEO title and
+		// meta description in the Yoast box. The script waits for Yoast or Rank Math itself.
+		wp_enqueue_script( 'seob-editor-seo', SEOB_URL . 'assets/js/editor-seo.js', array(), SEOB_VERSION, true );
 		wp_localize_script(
 			'seob-editor-seo',
 			'seobEditorSeo',
